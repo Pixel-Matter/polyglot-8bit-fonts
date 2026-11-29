@@ -139,6 +139,9 @@ figcaption { color: var(--dim); margin-top: 8px; }
 .files { border-collapse: collapse; margin-bottom: 8px; }
 .files th { text-align: left; font-weight: normal; color: var(--dim); padding: 2px 24px 2px 0; }
 .files a { margin-right: 16px; }
+/* The samples are in the font chosen above them, each of whose buttons is in its own font. */
+#languages .keys, dl { font-synthesis: none; }
+#languages .keys button { margin-bottom: 8px; }
 dl { margin: 16px 0; }
 dt { color: var(--yellow); }
 dd { margin: 0 0 16px; color: #fff; }
@@ -298,6 +301,7 @@ screen and type your own text there.</p>
   <h2>Languages</h2>
   <p class="note">Every font has the same 320 characters, so each covers the same languages. The letters of
   Kyrgyz, Mongolian, Italian, Dutch, Finnish, Estonian, Albanian, Catalan are there too.</p>
+  <p class="keys"></p>
   <dl><dt>Russian</dt><dd lang="ru"><strong>Русский 8-битный шрифт: пиксельный шрифт с кириллицей</strong><br>Съешь же ещё этих мягких французских булок, да выпей чаю. № 5 — «Ёж»</dd><dt>Ukrainian</dt><dd lang="uk"><strong>Український 8-бітний шрифт: піксельний шрифт з кирилицею</strong><br>Чуєш їх, доцю, га? Кумедна ж ти, прощайся без ґольфів!</dd><dt>Belarusian</dt><dd lang="be"><strong>Беларускі 8-бітны шрыфт: піксельны шрыфт з кірыліцай</strong><br>У Іўі худы жвавы чорт у зялёнай камізэльцы пабег пад&#x27;есці фаршу з юшкай.</dd><dt>Bulgarian</dt><dd lang="bg"><strong>Български 8-битов шрифт: пикселен шрифт с кирилица</strong><br>Ах, чудна българска земьо, полюшвай цъфтящи жита.</dd><dt>Serbian Cyrillic</dt><dd lang="sr"><strong>Српски 8-битни фонт: пикселни фонт са ћирилицом</strong><br>Љубазни фењерџија чађавог лица хоће да ми покаже штос.</dd><dt>Macedonian</dt><dd lang="mk"><strong>Македонски 8-битен фонт: пикселен фонт со кирилица</strong><br>Ѕидарски пејзаж: шугав билмез со чудење џвака ќофте и кељ на туѓ цех.</dd><dt>Kazakh</dt><dd lang="kk"><strong>Қазақша 8-биттік қаріп: кириллицасы бар пиксельдік қаріп</strong><br>Барлық адамдар тумысынан азат және қадір-қасиеті мен құқықтары тең болып дүниеге келеді.</dd><dt>Tatar</dt><dd lang="tt"><strong>Татарча 8-битлы шрифт: кириллицалы пиксель шрифты</strong><br>Барлык кешеләр дә азат һәм үз абруйлары һәм хокуклары ягыннан тигез булып туалар.</dd><dt>Uzbek</dt><dd lang="uz"><strong>Ўзбекча 8-битли шрифт: кирилл ёзувидаги пиксел шрифт</strong><br>Барча одамлар эркин, қадр-қиммат ва ҳуқуқларда тенг бўлиб туғиладилар.</dd><dt>Polish</dt><dd lang="pl"><strong>Polska czcionka 8-bitowa: font pikselowy z polskimi znakami</strong><br>Zażółć gęślą jaźń. Pchnąć w tę łódź jeża lub ośm skrzyń fig.</dd><dt>Serbian, Croatian, Bosnian and Slovene</dt><dd lang="hr"><strong>8-bitni font za srpski, hrvatski, bosanski i slovenski: piksel font sa č, ć, đ, š, ž</strong><br>Ljubazni fenjerdžija čađavog lica hoće da mi pokaže štos.</dd><dt>Turkish</dt><dd lang="tr"><strong>Türkçe 8-bit yazı tipi: Türkçe karakterli piksel font</strong><br>Pijamalı hasta yağız şoföre çabucak güvendi.</dd><dt>German</dt><dd lang="de"><strong>Deutsche 8-Bit-Schrift: Pixelfont mit Umlauten und ß</strong><br>Falsches Üben von Xylophonmusik quält jeden größeren Zwerg.</dd><dt>French</dt><dd lang="fr"><strong>Police 8 bits en français : police pixel avec accents</strong><br>Zut ! Je crois que le chien Sambuca préfère le whisky revigorant au doux porto.</dd><dt>Spanish</dt><dd lang="es"><strong>Fuente de 8 bits en español: tipografía pixel con ñ y acentos</strong><br>El veloz murciélago hindú comía feliz cardillo y kiwi. ¡La cigüeña tocaba el saxofón!</dd><dt>Portuguese</dt><dd lang="pt"><strong>Fonte de 8 bits em português: fonte pixel com acentos</strong><br>À noite, vovô Kowalsky vê o ímã cair no pé do pinguim queixoso e vovó põe açúcar no chá.</dd><dt>Swedish, Danish and Norwegian</dt><dd lang="sv"><strong>8-bitars typsnitt på svenska, 8-bit skrifttype på dansk og norsk: pixelfont med å, ä, ö, æ, ø</strong><br>Flygande bäckasiner söka hwila på mjuka tuvor. Blåbærsyltetøy, æble.</dd><dt>English</dt><dd lang="en"><strong>English 8-bit font: pixel font of the ZX Spectrum, MSX, Z88, PICO-8 and TIC-80</strong><br>The quick brown fox jumps over the lazy dog. £5 or €6 © 1982</dd></dl>
   <p class="note">Not covered: Czech, Slovak, Hungarian, Romanian, Icelandic, Baltic languages, Greek, and French's
   œ. The <a href="https://github.com/Pixel-Matter/polyglot-8bit-fonts#the-sheets">README</a> has the whole
@@ -351,6 +355,31 @@ for (const figure of document.querySelectorAll("figure")) {
         text.style.fontWeight = text.style.fontWeight ? "" : "bold";
     };
 }
+// The languages' samples are in any of the fonts: a button for each, and Bold for a font that has one. The font is
+// kept for the next visit.
+const samples = document.querySelector("#languages dl"), sampleKeys = document.querySelector("#languages .keys");
+const sampleBold = document.createElement("button");
+sampleBold.textContent = "Bold";
+sampleBold.onclick = () => sample(samples.dataset.font, !samples.style.fontWeight);
+function sample(id, bold) {
+    const font = document.getElementById(id);
+    samples.dataset.font = localStorage.polyglotSample = id;
+    samples.style.fontFamily = font.style.fontFamily;
+    sampleBold.hidden = !font.querySelector(".bold");
+    samples.style.fontWeight = bold && !sampleBold.hidden ? "bold" : "";
+    sampleBold.ariaPressed = !!samples.style.fontWeight;
+    for (const button of sampleKeys.children) if (button !== sampleBold) button.ariaPressed = button.value === id;
+}
+for (const font of document.querySelectorAll("section.font")) {
+    const button = document.createElement("button");
+    button.textContent = document.querySelector(`nav a[href="#${font.id}"]`).textContent;
+    button.value = font.id;
+    button.style.fontFamily = font.style.fontFamily;
+    button.onclick = () => sample(font.id, !!samples.style.fontWeight);
+    sampleKeys.append(button);
+}
+sampleKeys.append(sampleBold);
+sample(document.getElementById(localStorage.polyglotSample) ? localStorage.polyglotSample : "zx-spectrum-6x8");
 // The mark's letters load anew when the page opens and every ten seconds after, one tile after another from the
 // left: each in another machine's font, no two neighbours in the same, in the bold or the regular of a font with
 // both, and as one of the letters that can stand for its letter of the name.
