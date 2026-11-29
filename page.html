@@ -1,22 +1,24 @@
 <!doctype html>
-<html lang="en">
-<!-- build.py makes index.html from this file: edit page.html, not index.html. -->
+<html lang="{{lang}}">
+<!-- build.py makes index.html and each language's page from this file and texts.py: edit those, not the pages. -->
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Polyglot 8-bit: ZX Spectrum, MSX, Z88, PICO-8 and TIC-80 fonts with Cyrillic and extended Latin</title>
-<meta name="description" content="Free pixel fonts of the ZX Spectrum, MSX, Cambridge Z88, PICO-8 and TIC-80 with Cyrillic and extended Latin glyphs: Russian, Ukrainian, Kazakh, Polish, Turkish and more. PNG sheets, WOFF2, TTF, BDF and raw 8×8 bitmaps in CP1251, KOI8-R, CP866 and other code pages.">
-<link rel="canonical" href="https://pixelmatter.org/fonts/">
+<title>{{title}}</title>
+<meta name="description" content="{{description}}">
+<link rel="canonical" href="{{url}}">
+<!--alternates-->
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://pixelmatter.org/fonts/">
-<meta property="og:title" content="Polyglot 8-bit: classic 8-bit fonts with Cyrillic and extended Latin">
-<meta property="og:description" content="ZX Spectrum, MSX, Cambridge Z88, PICO-8 and TIC-80 fonts that speak more languages. PNG, WOFF2, TTF, BDF and raw 8×8 bitmaps.">
+<meta property="og:url" content="{{url}}">
+<meta property="og:locale" content="{{locale}}">
+<meta property="og:title" content="{{og_title}}">
+<meta property="og:description" content="{{og_description}}">
 <script type="application/ld+json">
 {"@context": "https://schema.org", "@type": "CreativeWork", "name": "Polyglot 8-bit",
- "description": "Pixel fonts of the ZX Spectrum, MSX, Cambridge Z88, PICO-8 and TIC-80 with Cyrillic and extended Latin glyphs, as PNG sheets, WOFF2, TTF, BDF and raw 8×8 bitmaps.",
- "url": "https://pixelmatter.org/fonts/", "codeRepository": "https://github.com/Pixel-Matter/polyglot-8bit-fonts",
+ "description": "{{ld_description}}", "inLanguage": "{{lang}}",
+ "url": "{{url}}", "codeRepository": "https://github.com/Pixel-Matter/polyglot-8bit-fonts",
  "publisher": {"@type": "Organization", "name": "Pixel Matter", "url": "https://pixelmatter.org/"},
- "keywords": "ZX Spectrum font, MSX font, PICO-8 font, TIC-80 font, Cambridge Z88 font, Cyrillic pixel font, bitmap font, 8x8 font, CP1251, KOI8-R, CP866"}
+ "keywords": "{{keywords}}"}
 </script>
 <style>
 <!--faces-->
@@ -36,7 +38,11 @@ body { margin: 0 auto; max-width: 1056px; padding: 0 24px 64px; font: 16px/24px 
 a { color: var(--cyan); }
 a:hover { color: var(--yellow); }
 h1, h2 { font-weight: bold; }
-header { padding: 56px 0 8px; }
+header { padding: 16px 0 8px; }
+/* The page in its other languages, at its top alone: the language of the screens' text is in the menu. */
+.langs { margin: 0 0 16px; text-align: right; }
+.langs a, .langs strong { margin-left: 16px; }
+.langs strong { font-weight: normal; color: var(--yellow); }
 /* The mark: the pack's name in letters of its languages, each in a machine's font and its screen's colors. Its 14
    tiles of 59 pixels, 14 apart, are as wide as the page's column of 1008; a narrower page has smaller ones. */
 .mark { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 32px; font-size: 32px; line-height: 32px;
@@ -136,6 +142,7 @@ dt { color: var(--yellow); }
 dd { margin: 0 0 16px; color: #fff; }
 dd strong { font-weight: normal; color: var(--ink); }
 table.plain { border-collapse: collapse; }
+table.plain th { white-space: nowrap; }
 table.plain th, table.plain td { text-align: left; padding: 6px 24px 6px 0; border-bottom: 1px solid var(--line);
                                  vertical-align: top; }
 code { font: inherit; color: #fff; }
@@ -149,69 +156,53 @@ footer { margin-top: 64px; padding-top: 16px; border-top: 2px solid var(--line);
 </head>
 <body>
 <header>
+  <p class="langs" aria-label="{{page_languages}}"><!--langs--></p>
   <p class="mark" aria-hidden="true"><span class="zx-spectrum" style="font-family: 'ZX Spectrum'" data-letters="Рр">Р</span><span class="msx" style="font-family: 'MSX'" data-letters="öóòôõøө">ö</span><span class="cambridge-z88" style="font-family: 'Cambridge Z88'" data-letters="łŁ">ł</span><span class="pico-8" style="font-family: 'PICO-8'" data-letters="ўÿүұЎ">ў</span><span class="tic-80" style="font-family: 'TIC-80'" data-letters="ğĞ">ğ</span>
   <span class="zx-spectrum" style="font-family: 'ZX Spectrum'" data-letters="łŁ">ł</span><span class="msx" style="font-family: 'MSX'" data-letters="öóòôõøө">ö</span><span class="cambridge-z88" style="font-family: 'Cambridge Z88'" data-letters="тТ">т</span><span class="pico-8" style="font-family: 'PICO-8'" data-letters="_">_</span><span class="tic-80" style="font-family: 'TIC-80'" data-letters="8">8</span>
   <span class="zx-spectrum" style="font-family: 'ZX Spectrum'" data-letters="—">—</span><span class="msx" style="font-family: 'MSX'" data-letters="ьЬъß">ь</span><span class="cambridge-z88" style="font-family: 'Cambridge Z88'" data-letters="їïíìîıі">ї</span><span class="pico-8" style="font-family: 'PICO-8'" data-letters="тТ">т</span></p>
   <script>for (const tile of document.currentScript.previousElementSibling.children) tile.className = "empty";</script>
-  <h1>Polyglot 8-bit <small>Classic 8-bit fonts that speak more languages</small></h1>
-  <p class="lead">The typefaces of the ZX Spectrum, MSX, Cambridge Z88, PICO-8 and TIC-80 came with ASCII and little
-  else. These are the same pixel fonts with <strong>Cyrillic and extended Latin</strong> glyphs in each font's own
-  hand: <!--count--> characters for Russian, Ukrainian, Belarusian, Kazakh, Tatar, Uzbek, Polish, Turkish, Serbian and
-  Western European languages. Free to use, as PNG sheets, web fonts, TrueType, BDF and raw 8×8 bitmaps.</p>
-  <p><a href="https://github.com/Pixel-Matter/polyglot-8bit-fonts">Source on GitHub</a> ·
-  <a href="https://github.com/Pixel-Matter/polyglot-8bit-fonts/archive/refs/heads/main.zip">Download everything (ZIP)</a></p>
+  <h1>Polyglot 8-bit <small>{{tagline}}</small></h1>
+  <p class="lead">{{lead}}</p>
+  <p><a href="https://github.com/Pixel-Matter/polyglot-8bit-fonts">{{source}}</a> ·
+  <a href="https://github.com/Pixel-Matter/polyglot-8bit-fonts/archive/refs/heads/main.zip">{{download}}</a></p>
 </header>
-<nav aria-label="Fonts">
-  <!--nav--><span class="break"></span><a href="#languages">Languages</a><a href="#formats">Formats</a>
-  <span class="size"><label>Language <select id="language"><!--options--></select></label>
-  Size <button aria-pressed="false">1</button><button aria-pressed="true">2</button><button
+<nav aria-label="{{fonts}}">
+  <!--nav--><span class="break"></span><a href="#languages">{{languages}}</a><a href="#formats">{{formats}}</a>
+  <span class="size"><label>{{language}} <select id="language"><!--options--></select></label>
+  {{size}} <button aria-pressed="false">1</button><button aria-pressed="true">2</button><button
   aria-pressed="false">3</button>×</span>
 </nav>
 <main>
-<p class="note" style="margin-top: 24px">Each font is on its own machine's screen. Pick a language above, or click a
-screen and type your own text there.</p>
+<p class="note" style="margin-top: 24px">{{intro}}</p>
 <!--fonts-->
 
 <section id="languages">
-  <h2>Languages</h2>
-  <p class="note">Every font has the same <!--count--> characters, so each covers the same languages. The letters of
-  <!--also--> are there too.</p>
-  <p class="keys"></p>
+  <h2>{{languages}}</h2>
+  <p class="note">{{languages_note}}</p>
+  <p class="keys" data-bold="{{bold}}" data-italic="{{italic}}"></p>
   <dl><!--samples--></dl>
-  <p class="note">Not covered: Czech, Slovak, Hungarian, Romanian, Icelandic, Baltic languages, Greek, and French's
-  œ. The <a href="https://github.com/Pixel-Matter/polyglot-8bit-fonts#the-sheets">README</a> has the whole
-  character table.</p>
+  <p class="note">{{not_covered}}</p>
 </section>
 
 <section id="formats">
-  <h2>Formats</h2>
+  <h2>{{formats}}</h2>
   <table class="plain">
-    <tr><th>PNG</th><td>The sheet each font is drawn in and built from: a pixel for a pixel, 16 characters to a row,
-    cells 8 pixels high. Edit it in any pixel editor, or slice it for a game's sprite font.</td></tr>
-    <tr><th>WOFF2</th><td>Web fonts. Set them at a multiple of 8 px to keep the pixels square.</td></tr>
-    <tr><th>TTF</th><td>TrueType with square outlines, for desktop apps, editors and game engines.</td></tr>
-    <tr><th>BDF</th><td>The open bitmap font format, for X11, embedded display libraries and bitmap font tools.</td></tr>
-    <tr><th>BIN and C</th><td>Raw bitmaps for retro and embedded code: 8 bytes a glyph, a row a byte from the top,
-    the high bit leftmost. Each upright face comes in the sheet's order and as 256 glyphs in each of these code
-    pages: <!--codepages-->. The first 768 bytes of a ZX Spectrum <code>.sheet.bin</code> are a Spectrum character
-    set, ready for <code>CHARS</code>.
-    <a href="https://github.com/Pixel-Matter/polyglot-8bit-fonts/blob/main/COVERAGE.md">What each code page
-    lacks</a>.</td></tr>
+    <tr><th>PNG</th><td>{{png}}</td></tr>
+    <tr><th>WOFF2</th><td>{{woff2}}</td></tr>
+    <tr><th>TTF</th><td>{{ttf}}</td></tr>
+    <tr><th>BDF</th><td>{{bdf}}</td></tr>
+    <tr><th>{{raw_name}}</th><td>{{raw}}</td></tr>
   </table>
-  <p class="note" style="margin-top: 16px">The ZX Spectrum fonts' italics come as WOFF2, TTF and BDF alone. An italic
-  is its upright face with the top four rows a pixel to the right, so it has no PNG sheet and no BIN or C files: make
-  it from the upright ones.</p>
+  <p class="note" style="margin-top: 16px">{{italics}}</p>
 </section>
 
 <section id="license">
-  <h2>License</h2>
-  <p class="note">Each font keeps the license of the typeface it extends, and its added glyphs have the same one:
-  the ZX Spectrum, MSX and Cambridge Z88 fonts are GPL-3.0-or-later, PICO-8's is CC0-1.0 and TIC-80's is MIT. Each
-  font's folder has its license's text. The build script is MIT.</p>
+  <h2>{{license}}</h2>
+  <p class="note">{{license_note}}</p>
 </section>
 </main>
 <footer>
-  Polyglot 8-bit by <a href="https://pixelmatter.org/">Pixel Matter</a>.
+  {{footer}}
 </footer>
 <script>
 const specimens = /*specimens*/;
@@ -240,7 +231,7 @@ for (const figure of document.querySelectorAll("figure")) {
 const samples = document.querySelector("#languages dl"), sampleKeys = document.querySelector("#languages .keys");
 const sampleFaces = [["bold", "fontWeight"], ["italic", "fontStyle"]].map(([face, property]) => {
     const button = document.createElement("button");
-    button.textContent = face[0].toUpperCase() + face.slice(1);
+    button.textContent = sampleKeys.dataset[face];
     button.onclick = () => {
         samples.style[property] = samples.style[property] ? "" : face;
         sample(samples.dataset.font);

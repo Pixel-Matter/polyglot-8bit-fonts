@@ -4,17 +4,21 @@
 # ///
 """Makes Polyglot 8-bit's files from the PNG sheets in the fonts' folders: `uv run build.py`. Beside each sheet it
 writes the font as WOFF2, TTF and BDF, and in the font's `raw` folder the upright faces as bytes and as C headers, in
-the sheet's order and in each of CODEPAGES. It writes sheet.txt, sheet.h, COVERAGE.md and index.html, the pack's page, too.
+the sheet's order and in each of CODEPAGES. It writes sheet.txt, sheet.h, COVERAGE.md and the pack's page too: index.html
+and a folder with the page in each other language of texts.py.
 README.md has the sheets' layout."""
 
 import html
 import json
+import re
 import unicodedata
 from pathlib import Path
 
 from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from PIL import Image
+
+from texts import TEXTS
 
 ROOT = Path(__file__).parent
 SITE = "https://pixelmatter.org/fonts/"
@@ -61,25 +65,16 @@ def italic(rows):
 
 ALL_STYLES = ["Regular", "Bold", "Italic", "Bold Italic"]
 # Each font's folder and file, family, cell width, faces, how a bold glyph is made from a regular one, copyright,
-# license, and what the page says of it. Its first face is its sheet's: the Cambridge Z88's and TIC-80's fonts are
+# and license. Its first face is its sheet's: the Cambridge Z88's and TIC-80's fonts are
 # bold themselves, and MSX's and PICO-8's have no bold. A bold beside a regular is drawn in its own sheet,
 # `<file>-bold.png`, and a glyph it lacks is made from the regular's. An italic is made from the upright face.
 FAMILIES = [
-    ("zx-spectrum", "ZX Spectrum", 8, ALL_STYLES, bold, ZESARUX, GPL,
-     "The Sinclair ZX Spectrum's ROM typeface, 8×8. The Cyrillic and the accented Latin are drawn by hand, "
-     "with a bold sheet of their own."),
-    ("zx-spectrum-6x8", "ZX Spectrum 6x8", 6, ALL_STYLES, bold_6x8, ZESARUX, GPL,
-     "The Spectrum's typeface redrawn by hand into a 6×8 cell, for 42 columns on its screen instead of 32."),
-    ("msx", "MSX", 6, ["Regular"], None, ZESARUX, GPL,
-     "The MSX computers' 6×8 typeface, with the Cyrillic of the Russian MSX and the letters it lacked."),
-    ("cambridge-z88", "Cambridge Z88", 6, ["Bold"], None, Z88, GPL,
-     "The bold of the three 6×8 typefaces in the Cambridge Z88 portable's ROM, which the Z88 has beside the thin "
-     "one of its text. Its ASCII is the ROM's, and the rest is made in its heights and weight."),
-    ("pico-8", "PICO-8", 4, ["Regular"], None, "PICO-8's font, by Lexaloffle Games", CC0,
-     "The PICO-8 fantasy console's 4×6 font, with Cyrillic drawn by hand in its three columns and small capitals "
-     "for lowercase."),
-    ("tic-80", "TIC-80", 6, ["Bold"], None, "From TIC-80, Copyright (c) 2017 Vadim Grigoruk", MIT,
-     "The TIC-80 fantasy computer's 6×8 font, which had ASCII alone, with extended Latin and Cyrillic."),
+    ("zx-spectrum", "ZX Spectrum", 8, ALL_STYLES, bold, ZESARUX, GPL),
+    ("zx-spectrum-6x8", "ZX Spectrum 6x8", 6, ALL_STYLES, bold_6x8, ZESARUX, GPL),
+    ("msx", "MSX", 6, ["Regular"], None, ZESARUX, GPL),
+    ("cambridge-z88", "Cambridge Z88", 6, ["Bold"], None, Z88, GPL),
+    ("pico-8", "PICO-8", 4, ["Regular"], None, "PICO-8's font, by Lexaloffle Games", CC0),
+    ("tic-80", "TIC-80", 6, ["Bold"], None, "From TIC-80, Copyright (c) 2017 Vadim Grigoruk", MIT),
 ]
 
 # The code pages of the fonts' languages that the raw files come in: Python's codec and the code page's usual name.
@@ -174,17 +169,16 @@ ALSO = {"Kyrgyz": "ңөүё", "Mongolian": "өүё", "Italian": "àèéìíîò�
         "Estonian": "äöüõšž", "Albanian": "ëç", "Catalan": "àçèéíïòóúü·"}
 
 # Each font's screen on the page: its machine's columns and rows of text, the size of the font's pixel beside the
-# other screens', what the caption says, and the machine's own lines after the text.
+# other screens', and the machine's own lines after the text.
 CURSOR = '<span class="cur">&nbsp;</span>'
 SCREENS = {
-    "zx-spectrum": (32, 24, 1, "ZX Spectrum, 256×192: 32 columns", '<div class="status">0 OK, 0:1</div>'),
-    "zx-spectrum-6x8": (42, 24, 1, "ZX Spectrum, 256×192: 42 columns of 6 pixels",
-                        '<div class="status">0 OK, 0:1</div>'),
-    "msx": (40, 24, 1, "MSX, SCREEN 0: 40 columns",
+    "zx-spectrum": (32, 24, 1, '<div class="status">0 OK, 0:1</div>'),
+    "zx-spectrum-6x8": (42, 24, 1, '<div class="status">0 OK, 0:1</div>'),
+    "msx": (40, 24, 1,
             f'<div>Ok</div><div>{CURSOR}</div><div class="status">color  auto   goto   list   run</div>'),
-    "cambridge-z88": (106, 8, 1, "Cambridge Z88's LCD: 8 of its lines, as wide as the page", f"<div>{CURSOR}</div>"),
-    "pico-8": (32, 16, 2, "PICO-8, 128×128: 32 columns", f"<div>&gt; {CURSOR}</div>"),
-    "tic-80": (40, 17, 1, "TIC-80, 240×136: 40 columns", f"<div>&gt;{CURSOR}</div>"),
+    "cambridge-z88": (106, 8, 1, f"<div>{CURSOR}</div>"),
+    "pico-8": (32, 16, 2, f"<div>&gt; {CURSOR}</div>"),
+    "tic-80": (40, 17, 1, f"<div>&gt;{CURSOR}</div>"),
 }
 
 
@@ -370,69 +364,90 @@ def coverage(codes):
     (ROOT / "COVERAGE.md").write_text("\n".join(lines) + "\n")
 
 
-def page(fonts):
-    """index.html from page.html: the fonts' faces, a section for each with its machine's screen and its files, and
-    the languages' samples."""
+def page(fonts, code):
+    """The page in a language of TEXTS from page.html: the fonts' faces, a section for each with its machine's
+    screen and its files, and the languages' samples. English's is index.html, and another's is in the folder of
+    its code, from where the fonts' files are a folder up. Its screens start in its own language, where the fonts
+    have it, and English's in the first."""
+    t, root = TEXTS[code], "" if code == "en" else "../"
+    name = lambda language: t["names"].get(language, language)
+    address = lambda other: SITE + ("" if other == "en" else other + "/")
     faces, sections = [], []
-    first = next(iter(LANGUAGES))
-    for file, family, width, styles, license, about, names in fonts:
-        for style, name in zip(styles, names):
+    first = next((language for language, (lang, *_) in LANGUAGES.items() if lang == code and code != "en"),
+                 next(iter(LANGUAGES)))
+    for file, family, width, styles, license, names in fonts:
+        for style, face in zip(styles, names):
             weight = "font-weight: bold; " if "Bold" in style else ""
             slant = "font-style: italic; " if "Italic" in style else ""
             faces.append(f'@font-face {{ font-family: "{family}"; {weight}{slant}font-display: block; '
-                         f'src: url({file}/{name}.woff2) format("woff2"); }}')
-        upright = [(style, name) for style, name in zip(styles, names) if "Italic" not in style]
-        sheets = "".join(f'<a href="{file}/{name}.png"><img src="{file}/{name}.png" width="{32 * width}" height="320" '
-                         f'loading="lazy" alt="{family} {style} font: PNG sheet of its extended Latin and Cyrillic '
-                         f'glyphs"></a>' for style, name in upright if (ROOT / file / f"{name}.png").exists())
+                         f'src: url({root}{file}/{face}.woff2) format("woff2"); }}')
+        upright = [(style, face) for style, face in zip(styles, names) if "Italic" not in style]
+        sheets = "".join(
+            f'<a href="{root}{file}/{face}.png"><img src="{root}{file}/{face}.png" width="{32 * width}" height="320" '
+            f'loading="lazy" alt="{t["sheet"].format(family=family, style=t["styles"][style])}"></a>'
+            for style, face in upright if (ROOT / file / f"{face}.png").exists())
         rows = "".join(
-            f"<tr><th>{style}</th><td>"
-            + " ".join(f'<a href="{file}/{name}.{kind}" download>{kind.upper()}</a>' for kind in ("woff2", "ttf", "bdf"))
-            + ("" if "Italic" in style else f' <a href="{file}/{name}.png" download>PNG</a>'
-               if (ROOT / file / f"{name}.png").exists() else "")
-            + ("" if "Italic" in style else f' <a href="{REPO}/tree/main/{file}/raw">BIN and C</a>')
-            + "</td></tr>" for style, name in zip(styles, names))
-        columns, lines, size, caption, machine = SCREENS[file]
+            f'<tr><th>{t["styles"][style]}</th><td>'
+            + " ".join(f'<a href="{root}{file}/{face}.{kind}" download>{kind.upper()}</a>'
+                       for kind in ("woff2", "ttf", "bdf"))
+            + ("" if "Italic" in style else f' <a href="{root}{file}/{face}.png" download>PNG</a>'
+               if (ROOT / file / f"{face}.png").exists() else "")
+            + ("" if "Italic" in style else f' <a href="{REPO}/tree/main/{file}/raw">{t["raw_name"]}</a>')
+            + "</td></tr>" for style, face in zip(styles, names))
+        columns, lines, size, machine = SCREENS[file]
         sections.append(f"""
 <section class="font" id="{file}" style="font-family: '{family}', monospace">
-  <h2>{family} font with Cyrillic and extended Latin</h2>
-  <p class="about">{about}</p>
+  <h2>{t["heading"].format(family=family)}</h2>
+  <p class="about">{t["about"][file]}</p>
   <figure>
-    <p class="keys">{' <button class="bold" aria-pressed="false">Bold</button>'
+    <p class="keys">{f' <button class="bold" aria-pressed="false">{t["bold"]}</button>'
                      if {"Regular", "Bold"} <= set(styles) else ""}{
-                     ' <button class="italic" aria-pressed="false">Italic</button>'
-                     if "Italic" in styles else ""} <button class="reset">Reset text</button></p>
+                     f' <button class="italic" aria-pressed="false">{t["italic"]}</button>'
+                     if "Italic" in styles else ""} <button class="reset">{t["reset"]}</button></p>
     <div class="case {file}" style="--cols: {columns}; --rows: {lines}; --cw: {width}; --mul: {size}">
       <div class="screen"><div class="glass"><div class="text" contenteditable="plaintext-only" spellcheck="false" lang="{
           LANGUAGES[first][0]}">{html.escape(specimen(first))}</div>{machine}</div></div>
     </div>
-    <figcaption>{caption}.<br>Click the screen to type your own text.</figcaption>
+    <figcaption>{t["screen"][file]}.<br>{t["type"]}</figcaption>
   </figure>
   <div class="sheets">{sheets}</div>
   <table class="files">{rows}</table>
-  <p class="license">{width}×8 cell · {len(styles)} {"faces" if len(styles) > 1 else "face"} · License: <a href="{
-      file}/LICENSE.txt">{license[0]}</a></p>
+  <p class="license">{t["cell"].format(width=width)} · {
+      t["faces"].format(number=len(styles)) if len(styles) > 1 else t["face"]} · {t["license"]}: <a href="{
+      root}{file}/LICENSE.txt">{license[0]}</a></p>
 </section>""")
-    samples = "".join(f'<dt>{name}</dt><dd lang="{lang}"><strong>{html.escape(NATIVE[name])}</strong><br>'
-                      f'{html.escape(text)}</dd>'
-                      for name, (lang, text, *_) in LANGUAGES.items())
-    options = "".join(f'<option value="{lang}">{name}</option>' for name, (lang, *_) in LANGUAGES.items())
-    specimens = json.dumps({lang: specimen(name) for name, (lang, *_) in LANGUAGES.items()}, ensure_ascii=False)
+    samples = "".join(f'<dt>{name(language)}</dt><dd lang="{lang}"><strong>{html.escape(NATIVE[language])}</strong>'
+                      f'<br>{html.escape(text)}</dd>'
+                      for language, (lang, text, *_) in LANGUAGES.items())
+    options = "".join(f'<option value="{lang}">{name(language)}</option>'
+                      for language, (lang, *_) in LANGUAGES.items())
+    specimens = json.dumps({lang: specimen(language) for language, (lang, *_) in LANGUAGES.items()},
+                           ensure_ascii=False)
+    alternates = "\n".join(f'<link rel="alternate" hreflang="{other}" href="{address(page)}">'
+                           for other, page in [*zip(TEXTS, TEXTS), ("x-default", "en")])
+    langs = "".join(f'<strong lang="{other}" aria-current="page">{TEXTS[other]["name"]}</strong>' if other == code
+                    else f'<a href="{root}{"" if other == "en" else other + "/"}" lang="{other}" hreflang="{other}">'
+                         f'{TEXTS[other]["name"]}</a>' for other in TEXTS)
     text = (ROOT / "page.html").read_text()
     for mark, value in {"<!--faces-->": "\n".join(faces), "<!--fonts-->": "".join(sections),
-                        "<!--samples-->": samples, "<!--also-->": ", ".join(ALSO), "<!--count-->": str(len(SHEET)),
-                        "<!--options-->": options, "/*specimens*/": specimens,
+                        "<!--samples-->": samples, "<!--options-->": options, "/*specimens*/": specimens,
+                        "<!--alternates-->": alternates, "<!--langs-->": langs,
                         "<!--nav-->": "".join(f"""<a href="#{file}" style="font-family: '{family}', monospace">{family}</a>"""
-                                              for file, family, *_ in fonts),
-                        "<!--codepages-->": ", ".join(label.split(",")[0] for label in CODEPAGES.values())}.items():
+                                              for file, family, *_ in fonts)}.items():
         assert mark in text, f"page.html must have {mark}"
         text = text.replace(mark, value)
-    (ROOT / "index.html").write_text(text)
+    values = {"count": len(SHEET), "also": ", ".join(ALSO), "repo": REPO,
+              "codepages": ", ".join(label.split(",")[0] for label in CODEPAGES.values())}
+    made = {"lang": code, "url": address(code)}
+    text = re.sub(r"\{\{(\w+)\}\}", lambda key: made.get(key[1]) or t[key[1]].format(**values), text)
+    folder = ROOT / ("" if code == "en" else code)
+    folder.mkdir(exist_ok=True)
+    (folder / "index.html").write_text(text)
 
 
 def main():
     fonts = []
-    for file, family, width, styles, thicken, copyright, license, about in FAMILIES:
+    for file, family, width, styles, thicken, copyright, license in FAMILIES:
         folder = ROOT / file
         upright = {"Regular": sheet(folder / f"{file}.png", width)}
         upright["Bold"] = upright["Regular"]
@@ -452,14 +467,19 @@ def main():
             bdf(folder / f"{name}.bdf", family, glyphs, width, style, notice, license)
             if "Italic" not in style:
                 raw(folder / "raw", name, f"{family} {style}", glyphs, width, license)
-        fonts.append((file, family, width, styles, license, about, names))
+        fonts.append((file, family, width, styles, license, names))
     assert set(NATIVE) == set(LANGUAGES)
     for text in [*map(specimen, LANGUAGES), *ALSO.values(), *NATIVE.values()]:
         assert set(map(ord, text)) <= {10, *SHEET}, f"the sheet lacks {set(text) - set(map(chr, SHEET))}"
     (ROOT / "sheet.txt").write_text("".join(f"{i}\tU+{code:04X}\t{chr(code)}\n" for i, code in enumerate(SHEET)))
     sheet_header()
     coverage(set(SHEET))
-    page(fonts)
+    for code, texts in TEXTS.items():
+        assert texts.keys() == TEXTS["en"].keys(), f"{code}'s texts must have English's keys"
+        for key in ("styles", "about", "screen"):
+            assert texts[key].keys() == TEXTS["en"][key].keys(), f"{code}'s {key} must have English's keys"
+        assert code == "en" or texts["names"].keys() == LANGUAGES.keys(), f"{code} must name every language"
+        page(fonts, code)
 
 
 if __name__ == "__main__":

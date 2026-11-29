@@ -83,7 +83,9 @@ Of the Cambridge Z88's and TIC-80's fonts the pack has ASCII alone, and the rest
 
 ## Building
 
-`uv run build.py` makes every other file from the sheets after an edit, and `index.html`, the page, from `page.html`.
+`uv run build.py` makes every other file from the sheets after an edit, and the page from `page.html` and the texts
+in `texts.py`: `index.html` in English, and `ru/`, `pl/` and `de/` with it in Russian, Polish and German. A new
+language of the page is a new entry in `texts.py`.
 It needs [uv](https://docs.astral.sh/uv/), which fetches fontTools, Brotli and Pillow. It fails when a sheet lacks a
 character or a language's sample on the page has one the sheets lack.
 
