@@ -20,6 +20,22 @@ See and try them at **[pixelmatter.org/fonts](https://pixelmatter.org/fonts/)**.
 
 Each font keeps the license of the typeface it extends: [LICENSE.md](LICENSE.md) names the sources.
 
+Each in its machine's colors, with its pixels doubled:
+
+![ZX Spectrum font with Cyrillic and extended Latin](zx-spectrum/specimen.png)
+
+![ZX Spectrum 6x8 font with Cyrillic and extended Latin](zx-spectrum-6x8/specimen.png)
+
+![MSX font with Cyrillic and extended Latin](msx/specimen.png)
+
+![Cambridge Z88 font with Cyrillic and extended Latin](cambridge-z88/specimen.png)
+
+![PICO-8 font with Cyrillic and extended Latin](pico-8/specimen.png)
+
+![TIC-80 font with Cyrillic and extended Latin](tic-80/specimen.png)
+
+Each font's whole set is its sheet: [ZX Spectrum](zx-spectrum/zx-spectrum.png), [ZX Spectrum 6x8](zx-spectrum-6x8/zx-spectrum-6x8.png), [MSX](msx/msx.png), [Cambridge Z88](cambridge-z88/cambridge-z88.png), [PICO-8](pico-8/pico-8.png), [TIC-80](tic-80/tic-80.png), and the ZX Spectrum's bolds, [8×8](zx-spectrum/zx-spectrum-bold.png) and [6×8](zx-spectrum-6x8/zx-spectrum-6x8-bold.png).
+
 ## The formats
 
 A font's folder has, for each face:

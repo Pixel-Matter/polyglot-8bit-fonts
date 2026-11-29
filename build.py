@@ -3,7 +3,7 @@
 # dependencies = ["fonttools==4.68.0", "brotli==1.2.1", "pillow==13.0.0"]
 # ///
 """Makes Polyglot 8-bit's files from the PNG sheets in the fonts' folders: `uv run build.py`. Beside each sheet it
-writes the font as WOFF2, TTF and BDF, and in the font's `raw` folder the upright faces as bytes and as C headers, in
+writes the font as WOFF2, TTF and BDF, a picture of it for README.md, and in the font's `raw` folder the upright faces as bytes and as C headers, in
 the sheet's order and in each of CODEPAGES. It writes sheet.txt, sheet.h, COVERAGE.md and the pack's page too: index.html
 and a folder with the page in each other language of texts.py.
 README.md has the sheets' layout."""
@@ -16,7 +16,7 @@ from pathlib import Path
 
 from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.ttGlyphPen import TTGlyphPen
-from PIL import Image
+from PIL import Image, ImageColor
 
 from texts import TEXTS
 
@@ -180,6 +180,32 @@ SCREENS = {
     "pico-8": (32, 16, 2, f"<div>&gt; {CURSOR}</div>"),
     "tic-80": (40, 17, 1, f"<div>&gt;{CURSOR}</div>"),
 }
+
+
+# What README.md shows of each font, `<file>/specimen.png`: these lines on its machine's screen, whose two colors
+# page.html has too, with the font's pixel as 2 of the picture's, times the screen's size.
+SPECIMEN = ["{family}", "", "The quick brown fox jumps over the lazy dog.", "Съешь ещё этих мягких французских булок.",
+            "Чуєш їх, доцю, га? Қазақша, татарча, ўзбекча.", "Zażółć gęślą jaźń. Größe, Ärger, Öl, Füße.",
+            "Çabucak güvendi. Voix ambiguë, señor, ação.", "", "ABCDEFGHIJKLMNOPQRSTUVWXYZ 0123456789",
+            "abcdefghijklmnopqrstuvwxyz !?&@#%*+-=/"]
+COLORS = {"zx-spectrum": ("#d7d7d7", "#000000"), "zx-spectrum-6x8": ("#d7d7d7", "#000000"),
+          "msx": ("#5455ed", "#ffffff"), "cambridge-z88": ("#b4c2ad", "#1b2350"), "pico-8": ("#000000", "#c2c3c7"),
+          "tic-80": ("#1a1c2c", "#f4f4f4")}
+
+
+def specimen_image(path, family, glyphs, width, file):
+    """A font's picture for README.md: SPECIMEN in its glyphs, a cell from each edge."""
+    lines = [line.format(family=family) for line in SPECIMEN]
+    back, fore = map(ImageColor.getrgb, COLORS[file])
+    image = Image.new("RGB", ((max(map(len, lines)) + 2) * width, (len(lines) + 2) * 8), back)
+    for row, line in enumerate(lines, 1):
+        for column, character in enumerate(line, 1):
+            for y, bits in enumerate(glyphs[ord(character)]):
+                for x in range(width):
+                    if bits & 0x80 >> x:
+                        image.putpixel((column * width + x, row * 8 + y), fore)
+    scale = 2 * SCREENS[file][2]
+    image.resize((image.width * scale, image.height * scale), Image.NEAREST).save(path, optimize=True)
 
 
 def specimen(language):
@@ -467,6 +493,7 @@ def main():
             bdf(folder / f"{name}.bdf", family, glyphs, width, style, notice, license)
             if "Italic" not in style:
                 raw(folder / "raw", name, f"{family} {style}", glyphs, width, license)
+        specimen_image(folder / "specimen.png", family, upright[styles[0]], width, file)
         fonts.append((file, family, width, styles, license, names))
     assert set(NATIVE) == set(LANGUAGES)
     for text in [*map(specimen, LANGUAGES), *ALSO.values(), *NATIVE.values()]:
