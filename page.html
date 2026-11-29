@@ -224,36 +224,46 @@ function show(code) {
 for (const figure of document.querySelectorAll("figure")) {
     const text = figure.querySelector(".text");
     figure.querySelector(".reset").onclick = () => text.textContent = specimens[language.value];
-    const bold = figure.querySelector(".bold");
-    if (bold) bold.onclick = () => {
-        bold.ariaPressed = !text.style.fontWeight;
-        text.style.fontWeight = text.style.fontWeight ? "" : "bold";
-    };
+    for (const [face, property] of [["bold", "fontWeight"], ["italic", "fontStyle"]]) {
+        const button = figure.querySelector("." + face);
+        if (button) button.onclick = () => {
+            button.ariaPressed = !text.style[property];
+            text.style[property] = text.style[property] ? "" : face;
+        };
+    }
 }
-// The languages' samples are in any of the fonts: a button for each, and Bold for a font that has one. The font is
-// kept for the next visit.
+// The languages' samples are in any of the fonts: a button for each, and Bold and Italic for a font that has them.
+// The font is kept for the next visit.
 const samples = document.querySelector("#languages dl"), sampleKeys = document.querySelector("#languages .keys");
-const sampleBold = document.createElement("button");
-sampleBold.textContent = "Bold";
-sampleBold.onclick = () => sample(samples.dataset.font, !samples.style.fontWeight);
-function sample(id, bold) {
+const sampleFaces = [["bold", "fontWeight"], ["italic", "fontStyle"]].map(([face, property]) => {
+    const button = document.createElement("button");
+    button.textContent = face[0].toUpperCase() + face.slice(1);
+    button.onclick = () => {
+        samples.style[property] = samples.style[property] ? "" : face;
+        sample(samples.dataset.font);
+    };
+    return { face, property, button };
+});
+function sample(id) {
     const font = document.getElementById(id);
     samples.dataset.font = localStorage.polyglotSample = id;
     samples.style.fontFamily = font.style.fontFamily;
-    sampleBold.hidden = !font.querySelector(".bold");
-    samples.style.fontWeight = bold && !sampleBold.hidden ? "bold" : "";
-    sampleBold.ariaPressed = !!samples.style.fontWeight;
-    for (const button of sampleKeys.children) if (button !== sampleBold) button.ariaPressed = button.value === id;
+    for (const { face, property, button } of sampleFaces) {
+        button.hidden = !font.querySelector("." + face);
+        if (button.hidden) samples.style[property] = "";
+        button.ariaPressed = !!samples.style[property];
+    }
+    for (const button of sampleKeys.querySelectorAll("[value]")) button.ariaPressed = button.value === id;
 }
 for (const font of document.querySelectorAll("section.font")) {
     const button = document.createElement("button");
     button.textContent = document.querySelector(`nav a[href="#${font.id}"]`).textContent;
     button.value = font.id;
     button.style.fontFamily = font.style.fontFamily;
-    button.onclick = () => sample(font.id, !!samples.style.fontWeight);
+    button.onclick = () => sample(font.id);
     sampleKeys.append(button);
 }
-sampleKeys.append(sampleBold);
+sampleKeys.append(...sampleFaces.map((face) => face.button));
 sample(document.getElementById(localStorage.polyglotSample) ? localStorage.polyglotSample : "zx-spectrum-6x8");
 // The mark's letters load anew when the page opens and every ten seconds after, one tile after another from the
 // left: each in another machine's font, no two neighbours in the same, in the bold or the regular of a font with
@@ -324,6 +334,7 @@ function placeCaret() {
     caret.style.left = area.left - glass.left + column * width + "px";
     caret.style.top = area.top - glass.top + row * height + "px";
     caret.style.fontWeight = text.style.fontWeight;
+    caret.style.fontStyle = text.style.fontStyle;
     if (caret.parentElement !== text.parentElement) text.parentElement.append(caret);
     // The caret is lit after each move.
     caret.style.animation = "none";
