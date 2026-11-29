@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<!-- build.py makes index.html from this file: edit page.html, not index.html. -->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Polyglot 8-bit: ZX Spectrum, MSX, Z88, PICO-8 and TIC-80 fonts with Cyrillic and extended Latin</title>
+<meta name="description" content="Free pixel fonts of the ZX Spectrum, MSX, Cambridge Z88, PICO-8 and TIC-80 with Cyrillic and extended Latin glyphs: Russian, Ukrainian, Kazakh, Polish, Turkish and more. PNG sheets, WOFF2, TTF, BDF and raw 8×8 bitmaps in CP1251, KOI8-R, CP866 and other code pages.">
+<link rel="canonical" href="https://pixelmatter.org/fonts/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://pixelmatter.org/fonts/">
+<meta property="og:title" content="Polyglot 8-bit: classic 8-bit fonts with Cyrillic and extended Latin">
+<meta property="og:description" content="ZX Spectrum, MSX, Cambridge Z88, PICO-8 and TIC-80 fonts that speak more languages. PNG, WOFF2, TTF, BDF and raw 8×8 bitmaps.">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "CreativeWork", "name": "Polyglot 8-bit",
+ "description": "Pixel fonts of the ZX Spectrum, MSX, Cambridge Z88, PICO-8 and TIC-80 with Cyrillic and extended Latin glyphs, as PNG sheets, WOFF2, TTF, BDF and raw 8×8 bitmaps.",
+ "url": "https://pixelmatter.org/fonts/", "codeRepository": "https://github.com/Pixel-Matter/polyglot-8bit-fonts",
+ "publisher": {"@type": "Organization", "name": "Pixel Matter", "url": "https://pixelmatter.org/"},
+ "keywords": "ZX Spectrum font, MSX font, PICO-8 font, TIC-80 font, Cambridge Z88 font, Cyrillic pixel font, bitmap font, 8x8 font, CP1251, KOI8-R, CP866"}
+</script>
+<style>
+<!--faces-->
+:root {
+    --paper: #0c0c14; --panel: #15151f; --ink: #d7d7d7; --dim: #8c8ca0; --line: #2a2a3a;
+    --cyan: #00d7d7; --yellow: #ffff00; --px: 2;
+}
+* { box-sizing: border-box; }
+html { background: var(--paper); color: var(--ink); scroll-behavior: smooth; }
+body { margin: 0 auto; max-width: 1056px; padding: 0 24px 64px; font: 16px/1.6 system-ui, sans-serif; }
+a { color: var(--cyan); }
+a:hover { color: var(--yellow); }
+h1, h2, nav, .size, .files, dt, footer {
+    font-family: "ZX Spectrum", monospace; font-weight: normal; -webkit-font-smoothing: none;
+}
+header { padding: 56px 0 8px; }
+/* The Spectrum's four stripes. */
+header::before {
+    content: ""; display: block; width: 128px; height: 16px; margin-bottom: 32px;
+    background: linear-gradient(90deg, #d70000 25%, #d7d700 0 50%, #00d700 0 75%, #00d7d7 0);
+}
+h1 { font-size: 48px; line-height: 56px; margin: 0 0 8px; color: #fff; }
+h1 small { display: block; font-size: 16px; line-height: 24px; color: var(--yellow); }
+.lead { max-width: 44em; font-size: 18px; }
+h2 { font-size: 16px; line-height: 24px; margin: 0 0 8px; color: #fff; }
+nav { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; gap: 4px 24px; align-items: center;
+      padding: 12px 0; background: var(--paper); border-bottom: 2px solid var(--line); font-size: 16px; }
+nav a { text-decoration: none; }
+.size { margin-left: auto; color: var(--dim); }
+.size button { font: inherit; color: var(--ink); background: none; border: 0; padding: 0 4px; cursor: pointer; }
+.size button[aria-pressed="true"] { color: var(--paper); background: var(--yellow); }
+section { padding: 48px 0 0; scroll-margin-top: 48px; }
+.font h2 { font-family: inherit; font-weight: bold; }
+.about, .license, .note { font-family: system-ui, sans-serif; color: var(--dim); margin: 0 0 16px; max-width: 44em; }
+.sample { font-size: calc(var(--px) * 8px); line-height: 1.5; margin: 0 0 24px; padding: 24px; color: #fff;
+          background: var(--panel); border-left: 4px solid var(--cyan); outline: 0; overflow-wrap: anywhere;
+          -webkit-font-smoothing: none; }
+.sample:focus { border-left-color: var(--yellow); }
+.sheets { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 16px; }
+.sheets img { display: block; image-rendering: pixelated; filter: invert(1); max-width: 100%; height: auto; }
+.files { border-collapse: collapse; font-size: 16px; margin-bottom: 8px; }
+.files th { text-align: left; font-weight: normal; color: var(--dim); padding: 2px 24px 2px 0; }
+.files a { margin-right: 16px; }
+dl { margin: 16px 0; }
+dt { color: var(--yellow); font-size: 16px; }
+dd { margin: 0 0 16px; font: 16px/24px "ZX Spectrum 6x8", monospace; -webkit-font-smoothing: none; color: #fff; }
+table.plain { border-collapse: collapse; }
+table.plain th, table.plain td { text-align: left; padding: 6px 24px 6px 0; border-bottom: 1px solid var(--line);
+                                 vertical-align: top; }
+code { font: 16px "ZX Spectrum 6x8", monospace; color: #fff; -webkit-font-smoothing: none; }
+footer { margin-top: 64px; padding-top: 16px; border-top: 2px solid var(--line); color: var(--dim); font-size: 16px; }
+@media (max-width: 640px) {
+    h1 { font-size: 32px; line-height: 40px; }
+    .size { margin-left: 0; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Polyglot 8-bit <small>Classic 8-bit fonts that speak more languages</small></h1>
+  <p class="lead">The typefaces of the ZX Spectrum, MSX, Cambridge Z88, PICO-8 and TIC-80 came with ASCII and little
+  else. These are the same pixel fonts with <strong>Cyrillic and extended Latin</strong> glyphs in each font's own
+  hand: <!--count--> characters for Russian, Ukrainian, Belarusian, Kazakh, Tatar, Uzbek, Polish, Turkish, Serbian and
+  Western European languages. Free to use, as PNG sheets, web fonts, TrueType, BDF and raw 8×8 bitmaps.</p>
+  <p><a href="https://github.com/Pixel-Matter/polyglot-8bit-fonts">Source on GitHub</a> ·
+  <a href="https://github.com/Pixel-Matter/polyglot-8bit-fonts/archive/refs/heads/main.zip">Download everything (ZIP)</a></p>
+</header>
+<nav aria-label="Fonts">
+  <!--nav--><a href="#languages">Languages</a><a href="#formats">Formats</a>
+  <span class="size">Size <button aria-pressed="false">1</button><button aria-pressed="true">2</button><button
+  aria-pressed="false">3</button><button aria-pressed="false">4</button>×</span>
+</nav>
+<main>
+<p class="note" style="margin-top: 24px">Click a sample to type your own text.</p>
+<!--fonts-->
+
+<section id="languages">
+  <h2>Languages</h2>
+  <p class="note">Every font has the same <!--count--> characters, so each covers the same languages. The letters of
+  <!--also--> are there too.</p>
+  <dl><!--samples--></dl>
+  <p class="note">Not covered: Czech, Slovak, Hungarian, Romanian, Icelandic, Baltic languages, Greek, and French's
+  œ. The <a href="https://github.com/Pixel-Matter/polyglot-8bit-fonts#the-sheets">README</a> has the whole
+  character table.</p>
+</section>
+
+<section id="formats">
+  <h2>Formats</h2>
+  <table class="plain">
+    <tr><th>PNG</th><td>The sheet each font is drawn in and built from: a pixel for a pixel, 16 characters to a row,
+    cells 8 pixels high. Edit it in any pixel editor, or slice it for a game's sprite font.</td></tr>
+    <tr><th>WOFF2</th><td>Web fonts. Set them at a multiple of 8 px to keep the pixels square.</td></tr>
+    <tr><th>TTF</th><td>TrueType with square outlines, for desktop apps, editors and game engines.</td></tr>
+    <tr><th>BDF</th><td>The open bitmap font format, for X11, embedded display libraries and bitmap font tools.</td></tr>
+    <tr><th>BIN and C</th><td>Raw bitmaps for retro and embedded code: 8 bytes a glyph, a row a byte from the top,
+    the high bit leftmost. Each upright face comes in the sheet's order and as 256 glyphs in each of these code
+    pages: <!--codepages-->. The first 768 bytes of a ZX Spectrum <code>.sheet.bin</code> are a Spectrum character
+    set, ready for <code>CHARS</code>.
+    <a href="https://github.com/Pixel-Matter/polyglot-8bit-fonts/blob/main/COVERAGE.md">What each code page
+    lacks</a>.</td></tr>
+  </table>
+</section>
+
+<section id="license">
+  <h2>License</h2>
+  <p class="note">Each font keeps the license of the typeface it extends, and its added glyphs have the same one:
+  the ZX Spectrum, MSX and Cambridge Z88 fonts are GPL-3.0-or-later, PICO-8's is CC0-1.0 and TIC-80's is MIT. Each
+  font's folder has its license's text. The build script is MIT.</p>
+</section>
+</main>
+<footer>
+  Polyglot 8-bit by <a href="https://pixelmatter.org/">Pixel Matter</a>. Drawn for
+  <a href="https://pixelmatter.org/krendel/">Krendel</a>, a chiptune live-coding page for the AY-3-8910.
+</footer>
+<script>
+for (const button of document.querySelectorAll(".size button")) {
+    button.onclick = () => {
+        document.documentElement.style.setProperty("--px", button.textContent);
+        for (const other of document.querySelectorAll(".size button")) other.ariaPressed = other === button;
+    };
+}
+</script>
+</body>
+</html>

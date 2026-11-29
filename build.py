@@ -1,0 +1,348 @@
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["fonttools==4.68.0", "brotli==1.2.1", "pillow==13.0.0"]
+# ///
+"""Makes Polyglot 8-bit's files from the PNG sheets in the fonts' folders: `uv run build.py`. Beside each sheet it
+writes the font as WOFF2, TTF and BDF, and in the font's `raw` folder the upright faces as bytes and as C headers, in
+the sheet's order and in each of CODEPAGES. It writes sheet.txt, COVERAGE.md and index.html, the pack's page, too.
+README.md has the sheets' layout."""
+
+import html
+import unicodedata
+from pathlib import Path
+
+from fontTools.fontBuilder import FontBuilder
+from fontTools.pens.ttGlyphPen import TTGlyphPen
+from PIL import Image
+
+ROOT = Path(__file__).parent
+SITE = "https://pixelmatter.org/fonts/"
+REPO = "https://github.com/Pixel-Matter/polyglot-8bit-fonts"
+PIXEL = 128  # font units in a pixel: a glyph's cell is 8 pixels high, the em
+
+# A sheet's characters, 16 to a row. README.md says which row has what.
+SHEET = [*range(0x20, 0x7F), 0xA9,
+         0xA0, 0xA1, 0xBF, 0xA3, 0x20AC, 0xA5, 0xB0, 0xA7, 0xB7, 0xD7, 0x10C, 0x10D, 0x160, 0x161, 0x17D, 0x17E,
+         0x104, 0x105, 0x106, 0x107, 0x118, 0x119, 0x141, 0x142, 0x143, 0x144, 0x15A, 0x15B, 0x179, 0x17A, 0x17B, 0x17C,
+         *range(0xC0, 0xD0), 0x110, *range(0xD1, 0xD7), 0x130, *range(0xD8, 0xDD), 0x11E, 0x15E, 0xDF,
+         *range(0xE0, 0xF0), 0x111, *range(0xF1, 0xF7), 0x131, *range(0xF8, 0xFD), 0x11F, 0x15F, 0xFF,
+         *range(0x400, 0x460),
+         0x490, 0x491, 0x492, 0x493, 0x49A, 0x49B, 0x4A2, 0x4A3, 0x4AE, 0x4AF, 0x4B0, 0x4B1, 0x4BA, 0x4BB, 0x4D8, 0x4D9,
+         0x4E8, 0x4E9, 0x2014, 0xAB, 0xBB, 0x2018, 0x2019, 0x201C, 0x201D, 0x201E, 0x2026, 0x2116,
+         0x496, 0x497, 0x4B2, 0x4B3]
+SPACES = {0x20, 0xA0}
+
+GPL = ("GPL-3.0-or-later", "GNU General Public License, version 3 or later",
+       "https://www.gnu.org/licenses/gpl-3.0.html")
+MIT = ("MIT", "MIT License", "https://opensource.org/license/mit")
+CC0 = ("CC0-1.0", "CC0 1.0 Universal", "https://creativecommons.org/publicdomain/zero/1.0/")
+ZESARUX = "From ZEsarUX's charset.c, Copyright (C) 2013 Cesar Hernandez Bano"
+EXTENDED = "Extended Latin and Cyrillic by Pixel Matter, 2026"
+
+
+def bold(rows):
+    """Each row widened a pixel to the right, into the column that the ZX Spectrum's glyphs leave empty."""
+    return [byte | byte >> 1 for byte in rows]
+
+
+def bold_6x8(rows):
+    """Each pixel widened toward the glyph's middle, so that the column between letters, the cell's last, stays
+    empty: columns 0 to 3 a pixel right, 5 and 6 a pixel left, and 4 as it is."""
+    return [byte | (byte & 0xF0) >> 1 | (byte & 0x06) << 1 for byte in rows]
+
+
+def italic(rows):
+    """The top four rows a pixel right of the bottom four, as 8-bit computers slant text. The bottom moves left, a
+    pixel out of the cell where a glyph fills its first column, so that a bold glyph keeps its right edge."""
+    return rows[:4] + [byte << 1 for byte in rows[4:]]
+
+
+ALL_STYLES = ["Regular", "Bold", "Italic", "Bold Italic"]
+# Each font's folder and file, family, cell width, faces, how a bold glyph is made from a regular one, copyright,
+# license, and what the page says of it. Its first face is its sheet's: the Cambridge Z88's and TIC-80's fonts are
+# bold themselves, and MSX's and PICO-8's have no bold. A bold beside a regular is drawn in its own sheet,
+# `<file>-bold.png`, and a glyph it lacks is made from the regular's. An italic is made from the upright face.
+FAMILIES = [
+    ("zx-spectrum", "ZX Spectrum", 8, ALL_STYLES, bold, ZESARUX, GPL,
+     "The Sinclair ZX Spectrum's ROM typeface, 8×8. The Cyrillic and the accented Latin are drawn by hand, "
+     "with a bold sheet of their own."),
+    ("zx-spectrum-6x8", "ZX Spectrum 6x8", 6, ALL_STYLES, bold_6x8, ZESARUX, GPL,
+     "The Spectrum's typeface redrawn by hand into a 6×8 cell, for 42 columns on its screen instead of 32."),
+    ("msx", "MSX", 6, ["Regular"], None, ZESARUX, GPL,
+     "The MSX computers' 6×8 typeface, with the Cyrillic of the Russian MSX and the letters it lacked."),
+    ("cambridge-z88", "Cambridge Z88", 6, ["Bold"], None, ZESARUX, GPL,
+     "The Cambridge Z88 portable's 6×8 typeface, which had ASCII alone. The rest is made in its heights and "
+     "weight."),
+    ("pico-8", "PICO-8", 4, ["Regular"], None, "PICO-8's font, by Lexaloffle Games", CC0,
+     "The PICO-8 fantasy console's 4×6 font, with Cyrillic drawn by hand in its three columns and small capitals "
+     "for lowercase."),
+    ("tic-80", "TIC-80", 6, ["Bold"], None, "From TIC-80, Copyright (c) 2017 Vadim Grigoruk", MIT,
+     "The TIC-80 fantasy computer's 6×8 font, which had ASCII alone, with extended Latin and Cyrillic."),
+]
+
+# The code pages of the fonts' languages that the raw files come in: Python's codec and the code page's usual name.
+CODEPAGES = {
+    "cp1251": "Windows-1251, Cyrillic",
+    "koi8_r": "KOI8-R, Russian",
+    "koi8_u": "KOI8-U, Ukrainian",
+    "cp866": "CP866, DOS Cyrillic",
+    "cp1125": "CP1125, DOS Ukrainian",
+    "cp855": "CP855, DOS Cyrillic",
+    "iso8859_5": "ISO 8859-5, Cyrillic",
+    "mac_cyrillic": "Mac OS Cyrillic",
+    "kz1048": "KZ-1048, Kazakh",
+    "ptcp154": "PT154, Asian Cyrillic",
+    "cp1252": "Windows-1252, Western European",
+    "latin_1": "ISO 8859-1, Latin-1",
+    "iso8859_15": "ISO 8859-15, Latin-9",
+    "cp437": "CP437, IBM PC",
+    "cp850": "CP850, DOS Western European",
+    "cp1250": "Windows-1250, Central European",
+    "iso8859_2": "ISO 8859-2, Latin-2",
+    "cp852": "CP852, DOS Central European",
+    "cp1254": "Windows-1254, Turkish",
+    "iso8859_9": "ISO 8859-9, Latin-5 Turkish",
+    "cp857": "CP857, DOS Turkish",
+}
+
+# The languages the page shows, each with a sentence that has its letters. main() checks that the sheet has them all.
+LANGUAGES = {
+    "Russian": ("ru", "Съешь же ещё этих мягких французских булок, да выпей чаю. № 5 — «Ёж»"),
+    "Ukrainian": ("uk", "Чуєш їх, доцю, га? Кумедна ж ти, прощайся без ґольфів!"),
+    "Belarusian": ("be", "У Іўі худы жвавы чорт у зялёнай камізэльцы пабег пад'есці фаршу з юшкай."),
+    "Bulgarian": ("bg", "Ах, чудна българска земьо, полюшвай цъфтящи жита."),
+    "Serbian": ("sr", "Љубазни фењерџија чађавог лица хоће да ми покаже штос."),
+    "Macedonian": ("mk", "Ѕидарски пејзаж: шугав билмез со чудење џвака ќофте и кељ на туѓ цех."),
+    "Kazakh": ("kk", "Барлық адамдар тумысынан азат және қадір-қасиеті мен құқықтары тең болып дүниеге келеді. "
+                     "Әң, өң, үн, һәм"),
+    "Tatar": ("tt", "Барлык кешеләр дә азат һәм үз абруйлары һәм хокуклары ягыннан тигез булып туалар. Җәй, өч, ңү"),
+    "Uzbek": ("uz", "Барча одамлар эркин, қадр-қиммат ва ҳуқуқларда тенг бўлиб туғиладилар."),
+    "Polish": ("pl", "Zażółć gęślą jaźń. Pchnąć w tę łódź jeża lub ośm skrzyń fig."),
+    "Serbian, Croatian, Bosnian and Slovene": ("hr", "Ljubazni fenjerdžija čađavog lica hoće da mi pokaže štos."),
+    "Turkish": ("tr", "Pijamalı hasta yağız şoföre çabucak güvendi. IĞDIR, İZMİR"),
+    "German": ("de", "Falsches Üben von Xylophonmusik quält jeden größeren Zwerg."),
+    "French": ("fr", "Zut ! Je crois que le chien Sambuca préfère le whisky revigorant au doux porto."),
+    "Spanish": ("es", "El veloz murciélago hindú comía feliz cardillo y kiwi. ¡La cigüeña tocaba el saxofón!"),
+    "Portuguese": ("pt", "À noite, vovô Kowalsky vê o ímã cair no pé do pinguim queixoso e vovó põe açúcar no chá."),
+    "Swedish, Danish and Norwegian": ("sv", "Flygande bäckasiner söka hwila på mjuka tuvor. Blåbærsyltetøy, æble."),
+    "English": ("en", "The quick brown fox jumps over the lazy dog. £5 or €6 © 1982"),
+}
+# Other languages whose letters the sheet has, by the letters past ASCII that main() checks.
+ALSO = {"Kyrgyz": "ңөүё", "Mongolian": "өүё", "Italian": "àèéìíîòóùú", "Dutch": "áéëïóöü", "Finnish": "äöåšž",
+        "Estonian": "äöüõšž", "Albanian": "ëç", "Catalan": "àçèéíïòóúü·"}
+
+
+def sheet(path, width):
+    """The glyphs of a PNG with a pixel for each of theirs, in SHEET's cells of `width` by 8: by code point, a row a
+    byte from the top, its high bit leftmost. A dark, opaque pixel is set. An empty cell is a character the font
+    lacks, except a space."""
+    image = Image.open(path).convert("LA")
+    size = (16 * width, -(-len(SHEET) // 16) * 8)
+    assert image.size == size, f"{path} must be {size[0]}x{size[1]} pixels"
+    glyphs = {}
+    for i, code in enumerate(SHEET):
+        rows = [sum(1 << (7 - x) for x in range(width)
+                    if (pixel := image.getpixel((i % 16 * width + x, i // 16 * 8 + y)))[0] < 128 and pixel[1] >= 128)
+                for y in range(8)]
+        if any(rows) or code in SPACES:
+            glyphs[code] = rows
+    return glyphs
+
+
+def draw(rows):
+    """A glyph's outline from its rows: the pixels' squares, without the edges that two of them share, so that
+    neighbouring pixels leave no seam. The baseline is under the seventh row. A pixel left of the cell, which italic
+    makes, overhangs the glyph before."""
+    pixels = {(x, 6 - y) for y, byte in enumerate(rows) for x in range(-8, 8) if byte >> (7 - x) & 1}
+    edges = set()
+    for x, y in pixels:
+        corners = [(x, y), (x, y + 1), (x + 1, y + 1), (x + 1, y)]  # clockwise, as TrueType draws an outline
+        for edge in zip(corners, corners[1:] + corners[:1]):
+            if edge[::-1] in edges:
+                edges.remove(edge[::-1])
+            else:
+                edges.add(edge)
+    following = {}
+    for start, end in edges:
+        following.setdefault(start, []).append(end)
+    pen = TTGlyphPen(None)
+    area = 0
+    while following:
+        contour = [next(iter(following))]
+        while True:
+            point = following[contour[-1]].pop()
+            if not following[contour[-1]]:
+                del following[contour[-1]]
+            if point == contour[0]:
+                break
+            contour.append(point)
+        area += sum(a[1] * b[0] - a[0] * b[1] for a, b in zip(contour, contour[1:] + contour[:1]))
+        # Only the corners: a point in the middle of a straight edge adds nothing.
+        corners = [p for i, p in enumerate(contour)
+                   if not (contour[i - 1][0] == p[0] == contour[(i + 1) % len(contour)][0]
+                           or contour[i - 1][1] == p[1] == contour[(i + 1) % len(contour)][1])]
+        pen.moveTo((corners[0][0] * PIXEL, corners[0][1] * PIXEL))
+        for x, y in corners[1:]:
+            pen.lineTo((x * PIXEL, y * PIXEL))
+        pen.closePath()
+    assert area == 2 * len(pixels), "an outline must cover its pixels, clockwise"
+    return pen.glyph()
+
+
+def outline_fonts(path, family, rows, width, style, copyright, license):
+    """`path`.ttf and `path`.woff2: a font with a glyph for each code point's rows, in a cell `width` pixels wide."""
+    is_bold, is_italic = "Bold" in style, "Italic" in style
+    names = {code: f"uni{code:04X}" for code in rows}
+    builder = FontBuilder(8 * PIXEL, isTTF=True)
+    builder.setupGlyphOrder([".notdef", *names.values()])
+    builder.setupCharacterMap(names)
+    builder.setupGlyf({".notdef": TTGlyphPen(None).glyph(), **{names[code]: draw(rows[code]) for code in rows}})
+    outlines = builder.font["glyf"]
+    builder.setupHorizontalMetrics({name: (width * PIXEL, getattr(outlines[name], "xMin", 0))
+                                    for name in outlines.keys()})
+    builder.setupHorizontalHeader(ascent=7 * PIXEL, descent=-PIXEL)
+    builder.setupNameTable({
+        "familyName": family,
+        "styleName": style,
+        "copyright": copyright,
+        "licenseDescription": license[1],
+        "licenseInfoURL": license[2],
+        "vendorURL": SITE,
+    })
+    builder.setupOS2(sTypoAscender=7 * PIXEL, sTypoDescender=-PIXEL, sTypoLineGap=0, usWinAscent=7 * PIXEL,
+                     usWinDescent=PIXEL, usWeightClass=700 if is_bold else 400,
+                     fsSelection=(0x20 if is_bold else 0) | (0x01 if is_italic else 0) or 0x40)
+    builder.updateHead(macStyle=(1 if is_bold else 0) | (2 if is_italic else 0))
+    builder.setupPost(isFixedPitch=1)
+    builder.save(f"{path}.ttf")
+    builder.font.flavor = "woff2"
+    builder.save(f"{path}.woff2")
+
+
+def bdf(path, family, rows, width, style, copyright, license):
+    """The font as BDF. A glyph's bitmap is 16 pixels wide and starts 8 left of its cell, where an italic's
+    overhanging pixel is."""
+    weight, slant = "Bold" if "Bold" in style else "Medium", "I" if "Italic" in style else "R"
+    xlfd = f"-PixelMatter-{family}-{weight}-{slant}-Normal--8-80-75-75-C-{width * 10}-ISO10646-1"
+    lines = ["STARTFONT 2.1", f"FONT {xlfd}", "SIZE 8 75 75", "FONTBOUNDINGBOX 16 8 -8 -1",
+             "STARTPROPERTIES 8", f'FAMILY_NAME "{family}"', f'WEIGHT_NAME "{weight}"', f'SLANT "{slant}"',
+             "PIXEL_SIZE 8", "FONT_ASCENT 7", "FONT_DESCENT 1", f'COPYRIGHT "{copyright}"',
+             f'NOTICE "{license[1]}, {license[2]}"', "ENDPROPERTIES", f"CHARS {len(rows)}"]
+    for code in sorted(rows):
+        lines += [f"STARTCHAR uni{code:04X}", f"ENCODING {code}", f"SWIDTH {width * 125} 0", f"DWIDTH {width} 0",
+                  "BBX 16 8 -8 -1", "BITMAP", *(f"{byte:04X}" for byte in rows[code]), "ENDCHAR"]
+    Path(path).write_text("\n".join([*lines, "ENDFONT", ""]))
+
+
+def raw(folder, file, title, rows, width, license):
+    """The face as eight bytes a glyph, a row a byte from the top with its high bit leftmost, and the same as a C
+    header: `<file>.sheet` in the sheet's order, which sheet.txt lists, and `<file>.<code page>` with the code
+    page's 256 characters. A character that the face or the code page lacks is blank."""
+    folder.mkdir(exist_ok=True)
+    orders = {"sheet": ("the sheet's order, in sheet.txt", SHEET)}
+    for codec, label in CODEPAGES.items():
+        orders[codec] = (label, [ord(bytes([i]).decode(codec, "replace")) for i in range(256)])
+    for name, (label, codes) in orders.items():
+        glyphs = [rows.get(code, [0] * 8) for code in codes]
+        (folder / f"{file}.{name}.bin").write_bytes(bytes(byte for glyph in glyphs for byte in glyph))
+        array = f"{file}_{name}".replace("-", "_")
+        lines = [f"/* {title}, {label}: {len(codes)} glyphs of 8 rows from the top. A row's high bit is its leftmost",
+                 f"   pixel, and a glyph's cell is {width} pixels wide. From Polyglot 8-bit, {SITE}",
+                 f"   {license[1]}, {license[2]} */",
+                 f"static const unsigned char {array}[{len(codes)}][8] = {{"]
+        for i, (code, glyph) in enumerate(zip(codes, glyphs)):
+            shown = chr(code) if code in rows and code not in SPACES and chr(code) != "\\" else ""
+            lines.append(f"    {{{', '.join(f'0x{byte:02X}' for byte in glyph)}}}, /* {i:3} U+{code:04X} {shown} */")
+        (folder / f"{file}.{name}.h").write_text("\n".join([*lines, "};", ""]))
+
+
+def coverage(codes):
+    """COVERAGE.md: for each code page, how many of its printable characters the fonts have, and which they lack."""
+    lines = ["# The code pages' coverage", "",
+             "`build.py` writes this file. Each font's `raw` folder has its upright faces in these code pages, as "
+             "`<face>.<codec>.bin` and `.h`. A character the fonts lack is blank there.", "",
+             "| Codec | Code page | Characters | Lacking |", "| --- | --- | ---: | --- |"]
+    for codec, label in CODEPAGES.items():
+        printable = [char for i in range(256) if (char := bytes([i]).decode(codec, "replace")) != "�"
+                     and unicodedata.category(char)[0] != "C"]
+        lacking = [char for char in printable if ord(char) not in codes]
+        lines.append(f"| `{codec}` | {label} | {len(printable) - len(lacking)} of {len(printable)} "
+                     f"| {' '.join(lacking).replace('|', '&#124;')} |")
+    (ROOT / "COVERAGE.md").write_text("\n".join(lines) + "\n")
+
+
+def page(fonts):
+    """index.html from page.html: the fonts' faces, a section for each with its files, and the languages' samples."""
+    faces, sections = [], []
+    for file, family, width, styles, license, about, names in fonts:
+        for style, name in zip(styles, names):
+            weight = "font-weight: bold; " if "Bold" in style else ""
+            slant = "font-style: italic; " if "Italic" in style else ""
+            faces.append(f'@font-face {{ font-family: "{family}"; {weight}{slant}font-display: swap; '
+                         f'src: url({file}/{name}.woff2) format("woff2"); }}')
+        upright = [(style, name) for style, name in zip(styles, names) if "Italic" not in style]
+        sheets = "".join(f'<a href="{file}/{name}.png"><img src="{file}/{name}.png" width="{32 * width}" height="320" '
+                         f'loading="lazy" alt="{family} {style} font: PNG sheet of its extended Latin and Cyrillic '
+                         f'glyphs"></a>' for style, name in upright if (ROOT / file / f"{name}.png").exists())
+        rows = "".join(
+            f"<tr><th>{style}</th><td>"
+            + " ".join(f'<a href="{file}/{name}.{kind}" download>{kind.upper()}</a>' for kind in ("woff2", "ttf", "bdf"))
+            + ("" if "Italic" in style else f' <a href="{file}/{name}.png" download>PNG</a>'
+               if (ROOT / file / f"{name}.png").exists() else "")
+            + ("" if "Italic" in style else f' <a href="{REPO}/tree/main/{file}/raw">BIN and C</a>')
+            + "</td></tr>" for style, name in zip(styles, names))
+        sections.append(f"""
+<section class="font" id="{file}" style="font-family: '{family}', monospace">
+  <h2>{family} font with Cyrillic and extended Latin</h2>
+  <p class="about">{about}</p>
+  <p class="sample" contenteditable spellcheck="false">{html.escape(LANGUAGES["Russian"][1])}<br>{
+      html.escape(LANGUAGES["Polish"][1])}<br>{html.escape(LANGUAGES["English"][1])}</p>
+  <div class="sheets">{sheets}</div>
+  <table class="files">{rows}</table>
+  <p class="license">{width}×8 cell · {len(styles)} {"faces" if len(styles) > 1 else "face"} · License: <a href="{
+      file}/LICENSE.txt">{license[0]}</a></p>
+</section>""")
+    samples = "".join(f'<dt>{name}</dt><dd lang="{lang}">{html.escape(text)}</dd>'
+                      for name, (lang, text) in LANGUAGES.items())
+    text = (ROOT / "page.html").read_text()
+    for mark, value in {"<!--faces-->": "\n".join(faces), "<!--fonts-->": "".join(sections),
+                        "<!--samples-->": samples, "<!--also-->": ", ".join(ALSO), "<!--count-->": str(len(SHEET)),
+                        "<!--nav-->": "".join(f'<a href="#{font[0]}">{font[1]}</a>' for font in fonts),
+                        "<!--codepages-->": ", ".join(label.split(",")[0] for label in CODEPAGES.values())}.items():
+        assert mark in text, f"page.html must have {mark}"
+        text = text.replace(mark, value)
+    (ROOT / "index.html").write_text(text)
+
+
+def main():
+    fonts = []
+    for file, family, width, styles, thicken, copyright, license, about in FAMILIES:
+        folder = ROOT / file
+        upright = {"Regular": sheet(folder / f"{file}.png", width)}
+        upright["Bold"] = upright["Regular"]
+        if thicken:
+            upright["Bold"] = ({code: thicken(rows) for code, rows in upright["Regular"].items()}
+                               | sheet(folder / f"{file}-bold.png", width))
+        assert set(upright["Regular"]) == set(SHEET), f"{file}'s sheet must have every character"
+        names = []
+        for style in styles:
+            glyphs = upright["Bold" if "Bold" in style else "Regular"]
+            if "Italic" in style:
+                glyphs = {code: italic(rows) for code, rows in glyphs.items()}
+            name = file + ("" if style == styles[0] else "-" + style.lower().replace(" ", "-"))
+            names.append(name)
+            notice = f"{copyright}. {EXTENDED}"
+            outline_fonts(folder / name, family, glyphs, width, style, notice, license)
+            bdf(folder / f"{name}.bdf", family, glyphs, width, style, notice, license)
+            if "Italic" not in style:
+                raw(folder / "raw", name, f"{family} {style}", glyphs, width, license)
+        fonts.append((file, family, width, styles, license, about, names))
+    for text in [*(sample for _, sample in LANGUAGES.values()), *ALSO.values()]:
+        assert set(map(ord, text)) <= set(SHEET), f"the sheet lacks {set(text) - set(map(chr, SHEET))}"
+    (ROOT / "sheet.txt").write_text("".join(f"{i}\tU+{code:04X}\t{chr(code)}\n" for i, code in enumerate(SHEET)))
+    coverage(set(SHEET))
+    page(fonts)
+
+
+if __name__ == "__main__":
+    main()
