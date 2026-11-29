@@ -394,17 +394,17 @@ def page(fonts):
             + "</td></tr>" for style, name in zip(styles, names))
         columns, lines, size, caption, machine = SCREENS[file]
         sections.append(f"""
-<section class="font" id="{file}">
+<section class="font" id="{file}" style="font-family: '{family}', monospace">
   <h2>{family} font with Cyrillic and extended Latin</h2>
   <p class="about">{about}</p>
   <figure>
     <p class="keys">{' <button class="bold" aria-pressed="false">Bold</button>'
                      if {"Regular", "Bold"} <= set(styles) else ""} <button class="reset">Reset text</button></p>
-    <div class="case {file}" style="font-family: '{family}', monospace; --cols: {columns}; --rows: {lines}; --cw: {width}; --mul: {size}">
+    <div class="case {file}" style="--cols: {columns}; --rows: {lines}; --cw: {width}; --mul: {size}">
       <div class="screen"><div class="glass"><div class="text" contenteditable="plaintext-only" spellcheck="false" lang="{
           LANGUAGES[first][0]}">{html.escape(specimen(first))}</div>{machine}</div></div>
     </div>
-    <figcaption>{caption}. Click the screen to type your own text.</figcaption>
+    <figcaption>{caption}.<br>Click the screen to type your own text.</figcaption>
   </figure>
   <div class="sheets">{sheets}</div>
   <table class="files">{rows}</table>

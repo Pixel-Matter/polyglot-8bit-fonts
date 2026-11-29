@@ -70,6 +70,8 @@ button:hover { color: var(--yellow); }
 .size option { color: #000; }
 button[aria-pressed="true"], button[aria-pressed="true"]:hover { color: var(--paper); background: var(--yellow); }
 section { padding: 48px 0 0; scroll-margin-top: 48px; }
+/* A font's section is in that font. One without a bold has its heading in the regular, not in a smeared one. */
+.font { font-synthesis: none; }
 .about, .license, .note { color: var(--dim); margin: 0 0 16px; max-width: 44em; }
 figure { margin: 0 0 24px; }
 figcaption { color: var(--dim); margin-top: 8px; }
@@ -150,12 +152,12 @@ footer { margin-top: 64px; padding-top: 16px; border-top: 2px solid var(--line);
 <p class="note" style="margin-top: 24px">Each font is on its own machine's screen. Pick a language above, or click a
 screen and type your own text there.</p>
 
-<section class="font" id="zx-spectrum">
+<section class="font" id="zx-spectrum" style="font-family: 'ZX Spectrum', monospace">
   <h2>ZX Spectrum font with Cyrillic and extended Latin</h2>
   <p class="about">The Sinclair ZX Spectrum's ROM typeface, 8×8. The Cyrillic and the accented Latin are drawn by hand, with a bold sheet of their own.</p>
   <figure>
     <p class="keys"> <button class="bold" aria-pressed="false">Bold</button> <button class="reset">Reset text</button></p>
-    <div class="case zx-spectrum" style="font-family: 'ZX Spectrum', monospace; --cols: 32; --rows: 24; --cw: 8; --mul: 1">
+    <div class="case zx-spectrum" style="--cols: 32; --rows: 24; --cw: 8; --mul: 1">
       <div class="screen"><div class="glass"><div class="text" contenteditable="plaintext-only" spellcheck="false" lang="ru">Съешь же ещё этих мягких французских булок, да выпей чаю. № 5 — «Ёж»
 
 АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ
@@ -163,18 +165,18 @@ screen and type your own text there.</p>
 
 0123456789 !?&amp;@#%*+-=/ «»“”—…№ €£¥©</div><div class="status">0 OK, 0:1</div></div></div>
     </div>
-    <figcaption>ZX Spectrum, 256×192: 32 columns. Click the screen to type your own text.</figcaption>
+    <figcaption>ZX Spectrum, 256×192: 32 columns.<br>Click the screen to type your own text.</figcaption>
   </figure>
   <div class="sheets"><a href="zx-spectrum/zx-spectrum.png"><img src="zx-spectrum/zx-spectrum.png" width="256" height="320" loading="lazy" alt="ZX Spectrum Regular font: PNG sheet of its extended Latin and Cyrillic glyphs"></a><a href="zx-spectrum/zx-spectrum-bold.png"><img src="zx-spectrum/zx-spectrum-bold.png" width="256" height="320" loading="lazy" alt="ZX Spectrum Bold font: PNG sheet of its extended Latin and Cyrillic glyphs"></a></div>
   <table class="files"><tr><th>Regular</th><td><a href="zx-spectrum/zx-spectrum.woff2" download>WOFF2</a> <a href="zx-spectrum/zx-spectrum.ttf" download>TTF</a> <a href="zx-spectrum/zx-spectrum.bdf" download>BDF</a> <a href="zx-spectrum/zx-spectrum.png" download>PNG</a> <a href="https://github.com/Pixel-Matter/polyglot-8bit-fonts/tree/main/zx-spectrum/raw">BIN and C</a></td></tr><tr><th>Bold</th><td><a href="zx-spectrum/zx-spectrum-bold.woff2" download>WOFF2</a> <a href="zx-spectrum/zx-spectrum-bold.ttf" download>TTF</a> <a href="zx-spectrum/zx-spectrum-bold.bdf" download>BDF</a> <a href="zx-spectrum/zx-spectrum-bold.png" download>PNG</a> <a href="https://github.com/Pixel-Matter/polyglot-8bit-fonts/tree/main/zx-spectrum/raw">BIN and C</a></td></tr><tr><th>Italic</th><td><a href="zx-spectrum/zx-spectrum-italic.woff2" download>WOFF2</a> <a href="zx-spectrum/zx-spectrum-italic.ttf" download>TTF</a> <a href="zx-spectrum/zx-spectrum-italic.bdf" download>BDF</a></td></tr><tr><th>Bold Italic</th><td><a href="zx-spectrum/zx-spectrum-bold-italic.woff2" download>WOFF2</a> <a href="zx-spectrum/zx-spectrum-bold-italic.ttf" download>TTF</a> <a href="zx-spectrum/zx-spectrum-bold-italic.bdf" download>BDF</a></td></tr></table>
   <p class="license">8×8 cell · 4 faces · License: <a href="zx-spectrum/LICENSE.txt">GPL-3.0-or-later</a></p>
 </section>
-<section class="font" id="zx-spectrum-6x8">
+<section class="font" id="zx-spectrum-6x8" style="font-family: 'ZX Spectrum 6x8', monospace">
   <h2>ZX Spectrum 6x8 font with Cyrillic and extended Latin</h2>
   <p class="about">The Spectrum's typeface redrawn by hand into a 6×8 cell, for 42 columns on its screen instead of 32.</p>
   <figure>
     <p class="keys"> <button class="bold" aria-pressed="false">Bold</button> <button class="reset">Reset text</button></p>
-    <div class="case zx-spectrum-6x8" style="font-family: 'ZX Spectrum 6x8', monospace; --cols: 42; --rows: 24; --cw: 6; --mul: 1">
+    <div class="case zx-spectrum-6x8" style="--cols: 42; --rows: 24; --cw: 6; --mul: 1">
       <div class="screen"><div class="glass"><div class="text" contenteditable="plaintext-only" spellcheck="false" lang="ru">Съешь же ещё этих мягких французских булок, да выпей чаю. № 5 — «Ёж»
 
 АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ
@@ -182,18 +184,18 @@ screen and type your own text there.</p>
 
 0123456789 !?&amp;@#%*+-=/ «»“”—…№ €£¥©</div><div class="status">0 OK, 0:1</div></div></div>
     </div>
-    <figcaption>ZX Spectrum, 256×192: 42 columns of 6 pixels. Click the screen to type your own text.</figcaption>
+    <figcaption>ZX Spectrum, 256×192: 42 columns of 6 pixels.<br>Click the screen to type your own text.</figcaption>
   </figure>
   <div class="sheets"><a href="zx-spectrum-6x8/zx-spectrum-6x8.png"><img src="zx-spectrum-6x8/zx-spectrum-6x8.png" width="192" height="320" loading="lazy" alt="ZX Spectrum 6x8 Regular font: PNG sheet of its extended Latin and Cyrillic glyphs"></a><a href="zx-spectrum-6x8/zx-spectrum-6x8-bold.png"><img src="zx-spectrum-6x8/zx-spectrum-6x8-bold.png" width="192" height="320" loading="lazy" alt="ZX Spectrum 6x8 Bold font: PNG sheet of its extended Latin and Cyrillic glyphs"></a></div>
   <table class="files"><tr><th>Regular</th><td><a href="zx-spectrum-6x8/zx-spectrum-6x8.woff2" download>WOFF2</a> <a href="zx-spectrum-6x8/zx-spectrum-6x8.ttf" download>TTF</a> <a href="zx-spectrum-6x8/zx-spectrum-6x8.bdf" download>BDF</a> <a href="zx-spectrum-6x8/zx-spectrum-6x8.png" download>PNG</a> <a href="https://github.com/Pixel-Matter/polyglot-8bit-fonts/tree/main/zx-spectrum-6x8/raw">BIN and C</a></td></tr><tr><th>Bold</th><td><a href="zx-spectrum-6x8/zx-spectrum-6x8-bold.woff2" download>WOFF2</a> <a href="zx-spectrum-6x8/zx-spectrum-6x8-bold.ttf" download>TTF</a> <a href="zx-spectrum-6x8/zx-spectrum-6x8-bold.bdf" download>BDF</a> <a href="zx-spectrum-6x8/zx-spectrum-6x8-bold.png" download>PNG</a> <a href="https://github.com/Pixel-Matter/polyglot-8bit-fonts/tree/main/zx-spectrum-6x8/raw">BIN and C</a></td></tr><tr><th>Italic</th><td><a href="zx-spectrum-6x8/zx-spectrum-6x8-italic.woff2" download>WOFF2</a> <a href="zx-spectrum-6x8/zx-spectrum-6x8-italic.ttf" download>TTF</a> <a href="zx-spectrum-6x8/zx-spectrum-6x8-italic.bdf" download>BDF</a></td></tr><tr><th>Bold Italic</th><td><a href="zx-spectrum-6x8/zx-spectrum-6x8-bold-italic.woff2" download>WOFF2</a> <a href="zx-spectrum-6x8/zx-spectrum-6x8-bold-italic.ttf" download>TTF</a> <a href="zx-spectrum-6x8/zx-spectrum-6x8-bold-italic.bdf" download>BDF</a></td></tr></table>
   <p class="license">6×8 cell · 4 faces · License: <a href="zx-spectrum-6x8/LICENSE.txt">GPL-3.0-or-later</a></p>
 </section>
-<section class="font" id="msx">
+<section class="font" id="msx" style="font-family: 'MSX', monospace">
   <h2>MSX font with Cyrillic and extended Latin</h2>
   <p class="about">The MSX computers' 6×8 typeface, with the Cyrillic of the Russian MSX and the letters it lacked.</p>
   <figure>
     <p class="keys"> <button class="reset">Reset text</button></p>
-    <div class="case msx" style="font-family: 'MSX', monospace; --cols: 40; --rows: 24; --cw: 6; --mul: 1">
+    <div class="case msx" style="--cols: 40; --rows: 24; --cw: 6; --mul: 1">
       <div class="screen"><div class="glass"><div class="text" contenteditable="plaintext-only" spellcheck="false" lang="ru">Съешь же ещё этих мягких французских булок, да выпей чаю. № 5 — «Ёж»
 
 АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ
@@ -201,18 +203,18 @@ screen and type your own text there.</p>
 
 0123456789 !?&amp;@#%*+-=/ «»“”—…№ €£¥©</div><div>Ok</div><div><span class="cur">&nbsp;</span></div><div class="status">color  auto   goto   list   run</div></div></div>
     </div>
-    <figcaption>MSX, SCREEN 0: 40 columns. Click the screen to type your own text.</figcaption>
+    <figcaption>MSX, SCREEN 0: 40 columns.<br>Click the screen to type your own text.</figcaption>
   </figure>
   <div class="sheets"><a href="msx/msx.png"><img src="msx/msx.png" width="192" height="320" loading="lazy" alt="MSX Regular font: PNG sheet of its extended Latin and Cyrillic glyphs"></a></div>
   <table class="files"><tr><th>Regular</th><td><a href="msx/msx.woff2" download>WOFF2</a> <a href="msx/msx.ttf" download>TTF</a> <a href="msx/msx.bdf" download>BDF</a> <a href="msx/msx.png" download>PNG</a> <a href="https://github.com/Pixel-Matter/polyglot-8bit-fonts/tree/main/msx/raw">BIN and C</a></td></tr></table>
   <p class="license">6×8 cell · 1 face · License: <a href="msx/LICENSE.txt">GPL-3.0-or-later</a></p>
 </section>
-<section class="font" id="cambridge-z88">
+<section class="font" id="cambridge-z88" style="font-family: 'Cambridge Z88', monospace">
   <h2>Cambridge Z88 font with Cyrillic and extended Latin</h2>
   <p class="about">The bold of the three 6×8 typefaces in the Cambridge Z88 portable's ROM, which the Z88 has beside the thin one of its text. Its ASCII is the ROM's, and the rest is made in its heights and weight.</p>
   <figure>
     <p class="keys"> <button class="reset">Reset text</button></p>
-    <div class="case cambridge-z88" style="font-family: 'Cambridge Z88', monospace; --cols: 106; --rows: 8; --cw: 6; --mul: 1">
+    <div class="case cambridge-z88" style="--cols: 106; --rows: 8; --cw: 6; --mul: 1">
       <div class="screen"><div class="glass"><div class="text" contenteditable="plaintext-only" spellcheck="false" lang="ru">Съешь же ещё этих мягких французских булок, да выпей чаю. № 5 — «Ёж»
 
 АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ
@@ -220,18 +222,18 @@ screen and type your own text there.</p>
 
 0123456789 !?&amp;@#%*+-=/ «»“”—…№ €£¥©</div><div><span class="cur">&nbsp;</span></div></div></div>
     </div>
-    <figcaption>Cambridge Z88's LCD: 8 of its lines, as wide as the page. Click the screen to type your own text.</figcaption>
+    <figcaption>Cambridge Z88's LCD: 8 of its lines, as wide as the page.<br>Click the screen to type your own text.</figcaption>
   </figure>
   <div class="sheets"><a href="cambridge-z88/cambridge-z88.png"><img src="cambridge-z88/cambridge-z88.png" width="192" height="320" loading="lazy" alt="Cambridge Z88 Bold font: PNG sheet of its extended Latin and Cyrillic glyphs"></a></div>
   <table class="files"><tr><th>Bold</th><td><a href="cambridge-z88/cambridge-z88.woff2" download>WOFF2</a> <a href="cambridge-z88/cambridge-z88.ttf" download>TTF</a> <a href="cambridge-z88/cambridge-z88.bdf" download>BDF</a> <a href="cambridge-z88/cambridge-z88.png" download>PNG</a> <a href="https://github.com/Pixel-Matter/polyglot-8bit-fonts/tree/main/cambridge-z88/raw">BIN and C</a></td></tr></table>
   <p class="license">6×8 cell · 1 face · License: <a href="cambridge-z88/LICENSE.txt">GPL-3.0-or-later</a></p>
 </section>
-<section class="font" id="pico-8">
+<section class="font" id="pico-8" style="font-family: 'PICO-8', monospace">
   <h2>PICO-8 font with Cyrillic and extended Latin</h2>
   <p class="about">The PICO-8 fantasy console's 4×6 font, with Cyrillic drawn by hand in its three columns and small capitals for lowercase.</p>
   <figure>
     <p class="keys"> <button class="reset">Reset text</button></p>
-    <div class="case pico-8" style="font-family: 'PICO-8', monospace; --cols: 32; --rows: 16; --cw: 4; --mul: 2">
+    <div class="case pico-8" style="--cols: 32; --rows: 16; --cw: 4; --mul: 2">
       <div class="screen"><div class="glass"><div class="text" contenteditable="plaintext-only" spellcheck="false" lang="ru">Съешь же ещё этих мягких французских булок, да выпей чаю. № 5 — «Ёж»
 
 АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ
@@ -239,18 +241,18 @@ screen and type your own text there.</p>
 
 0123456789 !?&amp;@#%*+-=/ «»“”—…№ €£¥©</div><div>&gt; <span class="cur">&nbsp;</span></div></div></div>
     </div>
-    <figcaption>PICO-8, 128×128: 32 columns. Click the screen to type your own text.</figcaption>
+    <figcaption>PICO-8, 128×128: 32 columns.<br>Click the screen to type your own text.</figcaption>
   </figure>
   <div class="sheets"><a href="pico-8/pico-8.png"><img src="pico-8/pico-8.png" width="128" height="320" loading="lazy" alt="PICO-8 Regular font: PNG sheet of its extended Latin and Cyrillic glyphs"></a></div>
   <table class="files"><tr><th>Regular</th><td><a href="pico-8/pico-8.woff2" download>WOFF2</a> <a href="pico-8/pico-8.ttf" download>TTF</a> <a href="pico-8/pico-8.bdf" download>BDF</a> <a href="pico-8/pico-8.png" download>PNG</a> <a href="https://github.com/Pixel-Matter/polyglot-8bit-fonts/tree/main/pico-8/raw">BIN and C</a></td></tr></table>
   <p class="license">4×8 cell · 1 face · License: <a href="pico-8/LICENSE.txt">CC0-1.0</a></p>
 </section>
-<section class="font" id="tic-80">
+<section class="font" id="tic-80" style="font-family: 'TIC-80', monospace">
   <h2>TIC-80 font with Cyrillic and extended Latin</h2>
   <p class="about">The TIC-80 fantasy computer's 6×8 font, which had ASCII alone, with extended Latin and Cyrillic.</p>
   <figure>
     <p class="keys"> <button class="reset">Reset text</button></p>
-    <div class="case tic-80" style="font-family: 'TIC-80', monospace; --cols: 40; --rows: 17; --cw: 6; --mul: 1">
+    <div class="case tic-80" style="--cols: 40; --rows: 17; --cw: 6; --mul: 1">
       <div class="screen"><div class="glass"><div class="text" contenteditable="plaintext-only" spellcheck="false" lang="ru">Съешь же ещё этих мягких французских булок, да выпей чаю. № 5 — «Ёж»
 
 АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ
@@ -258,7 +260,7 @@ screen and type your own text there.</p>
 
 0123456789 !?&amp;@#%*+-=/ «»“”—…№ €£¥©</div><div>&gt;<span class="cur">&nbsp;</span></div></div></div>
     </div>
-    <figcaption>TIC-80, 240×136: 40 columns. Click the screen to type your own text.</figcaption>
+    <figcaption>TIC-80, 240×136: 40 columns.<br>Click the screen to type your own text.</figcaption>
   </figure>
   <div class="sheets"><a href="tic-80/tic-80.png"><img src="tic-80/tic-80.png" width="192" height="320" loading="lazy" alt="TIC-80 Bold font: PNG sheet of its extended Latin and Cyrillic glyphs"></a></div>
   <table class="files"><tr><th>Bold</th><td><a href="tic-80/tic-80.woff2" download>WOFF2</a> <a href="tic-80/tic-80.ttf" download>TTF</a> <a href="tic-80/tic-80.bdf" download>BDF</a> <a href="tic-80/tic-80.png" download>PNG</a> <a href="https://github.com/Pixel-Matter/polyglot-8bit-fonts/tree/main/tic-80/raw">BIN and C</a></td></tr></table>

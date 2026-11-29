@@ -59,6 +59,8 @@ button:hover { color: var(--yellow); }
 .size option { color: #000; }
 button[aria-pressed="true"], button[aria-pressed="true"]:hover { color: var(--paper); background: var(--yellow); }
 section { padding: 48px 0 0; scroll-margin-top: 48px; }
+/* A font's section is in that font. One without a bold has its heading in the regular, not in a smeared one. */
+.font { font-synthesis: none; }
 .about, .license, .note { color: var(--dim); margin: 0 0 16px; max-width: 44em; }
 figure { margin: 0 0 24px; }
 figcaption { color: var(--dim); margin-top: 8px; }
