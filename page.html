@@ -37,10 +37,30 @@ a { color: var(--cyan); }
 a:hover { color: var(--yellow); }
 h1, h2 { font-weight: bold; }
 header { padding: 56px 0 8px; }
-/* The Spectrum's four stripes. */
-header::before {
-    content: ""; display: block; width: 128px; height: 16px; margin-bottom: 32px;
-    background: linear-gradient(90deg, #d70000 25%, #d7d700 0 50%, #00d700 0 75%, #00d7d7 0);
+/* The mark: the pack's name in letters of its languages, each in a machine's font and its screen's colors. Its 14
+   tiles of 59 pixels, 14 apart, are as wide as the page's column of 1008; a narrower page has smaller ones. */
+.mark { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 32px; font-size: 32px; line-height: 32px;
+        font-synthesis: none; }
+.mark span { display: block; width: 48px; padding: 8px 0; text-align: center; background: var(--back);
+             color: var(--fore); --data: var(--fore); --data-gap: var(--back); }
+@media (min-width: 1080px) {
+    .mark { gap: 14px; font-size: 48px; line-height: 48px; }
+    .mark span { width: 59px; padding: 5px 0 6px; }
+}
+.mark span::after { content: none; }
+/* A dark screen has a line inside its edge, to stand off the dark page. */
+.mark .pico-8, .mark .tic-80 { box-shadow: inset 0 0 0 2px #8c8ca0; }
+/* A tile before its first letter, and one that loads its next in stripes of its screen's two colors, or of the
+   Spectrum's tape. */
+.mark .zx-spectrum, .mark .zx-spectrum-6x8 { --data: #d7d700; --data-gap: #0000d7; }
+.mark span.empty { background: #3a3a4a; color: transparent; }
+.mark span.loading { color: transparent; box-shadow: none; animation: load 0.5s steps(8) both;
+                     background: repeating-linear-gradient(var(--data) 0 4px, var(--data-gap) 0 6px,
+                         var(--data) 0 12px, var(--data-gap) 0 16px, var(--data) 0 18px, var(--data-gap) 0 26px)
+                         0 0 / 100% 104px; }
+@keyframes load {
+    from { background-position: 0 0; }
+    to { background-position: 0 80px; }
 }
 h1 { font-size: 48px; line-height: 56px; margin: 0 0 8px; color: #fff; }
 h1 small { display: block; font-size: 16px; line-height: 24px; color: var(--yellow); }
@@ -123,6 +143,10 @@ footer { margin-top: 64px; padding-top: 16px; border-top: 2px solid var(--line);
 </head>
 <body>
 <header>
+  <p class="mark" aria-hidden="true"><span class="zx-spectrum" style="font-family: 'ZX Spectrum'" data-letters="Рр">Р</span><span class="msx" style="font-family: 'MSX'" data-letters="öóòôõøө">ö</span><span class="cambridge-z88" style="font-family: 'Cambridge Z88'" data-letters="łŁ">ł</span><span class="pico-8" style="font-family: 'PICO-8'" data-letters="ўÿүұЎ">ў</span><span class="tic-80" style="font-family: 'TIC-80'" data-letters="ğĞ">ğ</span>
+  <span class="zx-spectrum" style="font-family: 'ZX Spectrum'" data-letters="łŁ">ł</span><span class="msx" style="font-family: 'MSX'" data-letters="öóòôõøө">ö</span><span class="cambridge-z88" style="font-family: 'Cambridge Z88'" data-letters="тТ">т</span><span class="pico-8" style="font-family: 'PICO-8'" data-letters="_">_</span><span class="tic-80" style="font-family: 'TIC-80'" data-letters="8">8</span>
+  <span class="zx-spectrum" style="font-family: 'ZX Spectrum'" data-letters="—">—</span><span class="msx" style="font-family: 'MSX'" data-letters="ьЬъß">ь</span><span class="cambridge-z88" style="font-family: 'Cambridge Z88'" data-letters="їïíìîıі">ї</span><span class="pico-8" style="font-family: 'PICO-8'" data-letters="тТ">т</span></p>
+  <script>for (const tile of document.currentScript.previousElementSibling.children) tile.className = "empty";</script>
   <h1>Polyglot 8-bit <small>Classic 8-bit fonts that speak more languages</small></h1>
   <p class="lead">The typefaces of the ZX Spectrum, MSX, Cambridge Z88, PICO-8 and TIC-80 came with ASCII and little
   else. These are the same pixel fonts with <strong>Cyrillic and extended Latin</strong> glyphs in each font's own
@@ -199,6 +223,30 @@ for (const figure of document.querySelectorAll("figure")) {
         text.style.fontWeight = text.style.fontWeight ? "" : "bold";
     };
 }
+// The mark's letters load anew when the page opens and every ten seconds after, one tile after another from the
+// left: each in another machine's font, no two neighbours in the same, in the bold or the regular of a font with
+// both, and as one of the letters that can stand for its letter of the name.
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+function loadMark() {
+    let last;
+    document.querySelectorAll(".mark span").forEach((letter, place) => {
+        const fonts = [...document.querySelectorAll("section.font")].filter((font) => font !== last);
+        const font = last = fonts[Math.floor(Math.random() * fonts.length)];
+        const letters = letter.dataset.letters;
+        const show = () => {
+            letter.textContent = letters[Math.floor(Math.random() * letters.length)];
+            letter.className = font.id;
+            letter.style.fontFamily = font.style.fontFamily;
+            letter.style.fontWeight = font.querySelector(".bold") && Math.random() < 0.5 ? "bold" : "";
+        };
+        if (still) return show();
+        // The stripes are the next machine's.
+        setTimeout(() => letter.className = font.id + " loading", place * 100);
+        setTimeout(show, place * 100 + 500);
+    });
+}
+loadMark();
+if (!still) setInterval(loadMark, 10000);
 // A screen's caret: a cell of the text's grid over the character the next key goes before.
 const caret = document.createElement("span");
 caret.className = "caret";
