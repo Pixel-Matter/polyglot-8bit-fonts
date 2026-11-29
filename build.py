@@ -38,6 +38,7 @@ GPL = ("GPL-3.0-or-later", "GNU General Public License, version 3 or later",
 MIT = ("MIT", "MIT License", "https://opensource.org/license/mit")
 CC0 = ("CC0-1.0", "CC0 1.0 Universal", "https://creativecommons.org/publicdomain/zero/1.0/")
 ZESARUX = "From ZEsarUX's charset.c, Copyright (C) 2013 Cesar Hernandez Bano"
+Z88 = "The Cambridge Z88 ROM's bold font, from ZEsarUX's charset.c, Copyright (C) 2013 Cesar Hernandez Bano"
 EXTENDED = "Extended Latin and Cyrillic by Pixel Matter, 2026"
 
 
@@ -71,9 +72,9 @@ FAMILIES = [
      "The Spectrum's typeface redrawn by hand into a 6×8 cell, for 42 columns on its screen instead of 32."),
     ("msx", "MSX", 6, ["Regular"], None, ZESARUX, GPL,
      "The MSX computers' 6×8 typeface, with the Cyrillic of the Russian MSX and the letters it lacked."),
-    ("cambridge-z88", "Cambridge Z88", 6, ["Bold"], None, ZESARUX, GPL,
-     "The Cambridge Z88 portable's 6×8 typeface, which had ASCII alone. The rest is made in its heights and "
-     "weight."),
+    ("cambridge-z88", "Cambridge Z88", 6, ["Bold"], None, Z88, GPL,
+     "The bold of the three 6×8 typefaces in the Cambridge Z88 portable's ROM, which the Z88 has beside the thin "
+     "one of its text. Its ASCII is the ROM's, and the rest is made in its heights and weight."),
     ("pico-8", "PICO-8", 4, ["Regular"], None, "PICO-8's font, by Lexaloffle Games", CC0,
      "The PICO-8 fantasy console's 4×6 font, with Cyrillic drawn by hand in its three columns and small capitals "
      "for lowercase."),

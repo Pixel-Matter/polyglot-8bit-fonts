@@ -209,7 +209,7 @@ screen and type your own text there.</p>
 </section>
 <section class="font" id="cambridge-z88">
   <h2>Cambridge Z88 font with Cyrillic and extended Latin</h2>
-  <p class="about">The Cambridge Z88 portable's 6×8 typeface, which had ASCII alone. The rest is made in its heights and weight.</p>
+  <p class="about">The bold of the three 6×8 typefaces in the Cambridge Z88 portable's ROM, which the Z88 has beside the thin one of its text. Its ASCII is the ROM's, and the rest is made in its heights and weight.</p>
   <figure>
     <p class="keys"> <button class="reset">Reset text</button></p>
     <div class="case cambridge-z88" style="font-family: 'Cambridge Z88', monospace; --cols: 106; --rows: 8; --cw: 6; --mul: 1">
@@ -325,41 +325,45 @@ for (const figure of document.querySelectorAll("figure")) {
 // A screen's caret: a cell of the text's grid over the character the next key goes before.
 const caret = document.createElement("span");
 caret.className = "caret";
+// The box of the character at an index of a text's characters, which typing splits into several nodes.
+function characterBox(text, index) {
+    const nodes = document.createTreeWalker(text, NodeFilter.SHOW_TEXT);
+    for (let node = nodes.nextNode(); node; index -= node.length, node = nodes.nextNode()) {
+        if (index >= node.length) continue;
+        const range = document.createRange();
+        range.setStart(node, index);
+        range.setEnd(node, index + 1);
+        return range.getClientRects()[0];
+    }
+}
 function placeCaret() {
     const selection = getSelection();
-    const node = selection.focusNode, offset = selection.focusOffset;
+    const node = selection.focusNode;
     const text = node && (node.nodeType === 1 ? node : node.parentElement).closest(".text");
     if (!text || !selection.isCollapsed || document.activeElement !== text) return caret.remove();
-    const range = document.createRange();
-    range.setStart(node, offset);
-    let character = " ";
-    if (node.nodeType === 3 && offset < node.length && node.data[offset] !== "\n") {
-        character = node.data[offset];
-        range.setEnd(node, offset + 1);
-    }
-    let box = range.getClientRects()[0];
-    let below = 0;
-    if (node.nodeType === 3 && offset && node.data[offset - 1] === "\n" && character === " ") {
-        // Before a line's end at the line's start, the browser has no box, or the box of the line above.
-        box = null;
-        below = node.data.slice(0, offset).split("\n").length - 1;
-    }
+    const before = document.createRange();
+    before.setStart(text, 0);
+    before.setEnd(node, selection.focusOffset);
+    const all = text.textContent, index = before.toString().length;
     const glass = text.parentElement.getBoundingClientRect(), area = text.getBoundingClientRect();
     const height = parseFloat(getComputedStyle(text).fontSize);
     const width = height * getComputedStyle(text).getPropertyValue("--cw") / 8;
-    let column = 0, row = 0;
-    if (box) {
-        column = Math.round((box.left - area.left) / width);
-        row = Math.round((box.top - area.top) / height);
-    } else if (below) {
-        // The row of the character before the line's end, and one more.
-        const before = document.createRange();
-        before.setStart(node, offset - 1);
-        before.setEnd(node, offset);
-        const last = before.getClientRects()[0];
-        row = last ? Math.round((last.top - area.top) / height) + 1 : below;
+    const cell = (at) => {
+        const box = characterBox(text, at);
+        return [Math.round((box.left - area.left) / width), Math.round((box.top - area.top) / height)];
+    };
+    const ends = (at) => at >= all.length || all[at] === "\n";
+    // A line's end has no box of its own: the caret is after the character before it, or on an empty line as many
+    // rows under the last character above as there are line ends between them.
+    let column = 0, row = index;
+    if (!ends(index)) [column, row] = cell(index);
+    else if (index && !ends(index - 1)) [column, row] = cell(index - 1), column++;
+    else {
+        let last = index - 1;
+        while (last >= 0 && all[last] === "\n") last--;
+        if (last >= 0) row = cell(last)[1] + index - 1 - last;
     }
-    caret.textContent = character;
+    caret.textContent = ends(index) ? " " : all[index];
     caret.style.left = area.left - glass.left + column * width + "px";
     caret.style.top = area.top - glass.top + row * height + "px";
     caret.style.fontWeight = text.style.fontWeight;

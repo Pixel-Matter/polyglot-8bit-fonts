@@ -8,7 +8,7 @@ folder has the license's text in `LICENSE.txt`, and it covers every file in that
 | `zx-spectrum`     | GPL-3.0-or-later | ZEsarUX's `charset.c`, Copyright (C) 2013 Cesar Hernandez Bano            |
 | `zx-spectrum-6x8` | GPL-3.0-or-later | Drawn after the ZX Spectrum's font above                                  |
 | `msx`             | GPL-3.0-or-later | ZEsarUX's `charset.c`, and the MSX Resource Center wiki's charset images  |
-| `cambridge-z88`   | GPL-3.0-or-later | ZEsarUX's `charset.c`, Copyright (C) 2013 Cesar Hernandez Bano            |
+| `cambridge-z88`   | GPL-3.0-or-later | The Z88 ROM's bold font, from ZEsarUX's `charset.c`, Copyright (C) 2013 Cesar Hernandez Bano |
 | `pico-8`          | CC0-1.0          | PICO-8's font, by Lexaloffle Games                                        |
 | `tic-80`          | MIT              | TIC-80's `src/core/font.inl`, Copyright (c) 2017 Vadim Grigoruk           |
 
