@@ -68,7 +68,10 @@ h1 small { display: block; font-size: 16px; line-height: 24px; color: var(--yell
 h2 { font-size: 16px; line-height: 24px; margin: 0 0 8px; color: #fff; }
 nav { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; gap: 4px 24px; align-items: center;
       padding: 12px 0; background: var(--paper); border-bottom: 2px solid var(--line); font-size: 16px; }
-nav a { text-decoration: none; }
+/* A font's link is in that font, without a smeared bold or slant where it has none. */
+nav a { text-decoration: none; font-synthesis: none; }
+/* The fonts' links are a line, and the page's other links and the controls the next. */
+.break { flex-basis: 100%; }
 .size { margin-left: auto; color: var(--dim); }
 button, select { font: inherit; color: var(--ink); background: none; border: 0; padding: 0 6px; cursor: pointer; }
 .keys { margin: 0 0 8px; }
@@ -156,7 +159,7 @@ footer { margin-top: 64px; padding-top: 16px; border-top: 2px solid var(--line);
   <a href="https://github.com/Pixel-Matter/polyglot-8bit-fonts/archive/refs/heads/main.zip">Download everything (ZIP)</a></p>
 </header>
 <nav aria-label="Fonts">
-  <!--nav--><a href="#languages">Languages</a><a href="#formats">Formats</a>
+  <!--nav--><span class="break"></span><a href="#languages">Languages</a><a href="#formats">Formats</a>
   <span class="size"><label>Language <select id="language"><!--options--></select></label>
   Size <button aria-pressed="false">1</button><button aria-pressed="true">2</button><button
   aria-pressed="false">3</button>×</span>

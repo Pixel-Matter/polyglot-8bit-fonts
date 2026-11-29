@@ -79,7 +79,10 @@ h1 small { display: block; font-size: 16px; line-height: 24px; color: var(--yell
 h2 { font-size: 16px; line-height: 24px; margin: 0 0 8px; color: #fff; }
 nav { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; gap: 4px 24px; align-items: center;
       padding: 12px 0; background: var(--paper); border-bottom: 2px solid var(--line); font-size: 16px; }
-nav a { text-decoration: none; }
+/* A font's link is in that font, without a smeared bold or slant where it has none. */
+nav a { text-decoration: none; font-synthesis: none; }
+/* The fonts' links are a line, and the page's other links and the controls the next. */
+.break { flex-basis: 100%; }
 .size { margin-left: auto; color: var(--dim); }
 button, select { font: inherit; color: var(--ink); background: none; border: 0; padding: 0 6px; cursor: pointer; }
 .keys { margin: 0 0 8px; }
@@ -167,7 +170,7 @@ footer { margin-top: 64px; padding-top: 16px; border-top: 2px solid var(--line);
   <a href="https://github.com/Pixel-Matter/polyglot-8bit-fonts/archive/refs/heads/main.zip">Download everything (ZIP)</a></p>
 </header>
 <nav aria-label="Fonts">
-  <a href="#zx-spectrum">ZX Spectrum</a><a href="#zx-spectrum-6x8">ZX Spectrum 6x8</a><a href="#msx">MSX</a><a href="#cambridge-z88">Cambridge Z88</a><a href="#pico-8">PICO-8</a><a href="#tic-80">TIC-80</a><a href="#languages">Languages</a><a href="#formats">Formats</a>
+  <a href="#zx-spectrum" style="font-family: 'ZX Spectrum', monospace">ZX Spectrum</a><a href="#zx-spectrum-6x8" style="font-family: 'ZX Spectrum 6x8', monospace">ZX Spectrum 6x8</a><a href="#msx" style="font-family: 'MSX', monospace">MSX</a><a href="#cambridge-z88" style="font-family: 'Cambridge Z88', monospace">Cambridge Z88</a><a href="#pico-8" style="font-family: 'PICO-8', monospace">PICO-8</a><a href="#tic-80" style="font-family: 'TIC-80', monospace">TIC-80</a><span class="break"></span><a href="#languages">Languages</a><a href="#formats">Formats</a>
   <span class="size"><label>Language <select id="language"><option value="ru">Russian</option><option value="uk">Ukrainian</option><option value="be">Belarusian</option><option value="bg">Bulgarian</option><option value="sr">Serbian Cyrillic</option><option value="mk">Macedonian</option><option value="kk">Kazakh</option><option value="tt">Tatar</option><option value="uz">Uzbek</option><option value="pl">Polish</option><option value="hr">Serbian, Croatian, Bosnian and Slovene</option><option value="tr">Turkish</option><option value="de">German</option><option value="fr">French</option><option value="es">Spanish</option><option value="pt">Portuguese</option><option value="sv">Swedish, Danish and Norwegian</option><option value="en">English</option></select></label>
   Size <button aria-pressed="false">1</button><button aria-pressed="true">2</button><button
   aria-pressed="false">3</button>×</span>

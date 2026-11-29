@@ -420,7 +420,8 @@ def page(fonts):
     for mark, value in {"<!--faces-->": "\n".join(faces), "<!--fonts-->": "".join(sections),
                         "<!--samples-->": samples, "<!--also-->": ", ".join(ALSO), "<!--count-->": str(len(SHEET)),
                         "<!--options-->": options, "/*specimens*/": specimens,
-                        "<!--nav-->": "".join(f'<a href="#{font[0]}">{font[1]}</a>' for font in fonts),
+                        "<!--nav-->": "".join(f"""<a href="#{file}" style="font-family: '{family}', monospace">{family}</a>"""
+                                              for file, family, *_ in fonts),
                         "<!--codepages-->": ", ".join(label.split(",")[0] for label in CODEPAGES.values())}.items():
         assert mark in text, f"page.html must have {mark}"
         text = text.replace(mark, value)
