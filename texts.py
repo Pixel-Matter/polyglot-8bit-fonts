@@ -20,11 +20,14 @@ TEXTS = {
                     "bitmap font, 8x8 font, CP1251, KOI8-R, CP866",
         "page_languages": "This page in another language",
         "tagline": "Classic 8-bit fonts that speak more languages",
-        "lead": "The typefaces of the ZX Spectrum, MSX, Cambridge Z88, PICO-8 and TIC-80 came with ASCII and little "
-                "else. These are the same pixel fonts with <strong>Cyrillic and extended Latin</strong> glyphs in "
-                "each font's own hand: {count} characters for Russian, Ukrainian, Belarusian, Kazakh, Tatar, Uzbek, "
+        "history": "The typefaces of the ZX Spectrum, MSX and Cambridge Z88 came with ASCII, a few block graphics "
+                   "and almost nothing else. So the makers of the ZX Spectrum's clones in the USSR, and later in "
+                   "the countries after it, sometimes put Cyrillic into the fonts themselves, and skilled users "
+                   "often drew fonts with the letters of their own language.",
+        "lead": "This is a set of pixel fonts with <strong>Cyrillic and extended Latin</strong> glyphs in each "
+                "font's own hand: {count} characters for Russian, Ukrainian, Belarusian, Kazakh, Tatar, Uzbek, "
                 "Polish, Turkish, Serbian and Western European languages. Free to use, as PNG sheets, web fonts, "
-                "TrueType, BDF and raw 8×8 bitmaps.",
+                "TrueType, BDF and raw bitmaps.",
         "source": "Source on GitHub",
         "download": "Download everything (ZIP)",
         "fonts": "Fonts",
@@ -99,19 +102,23 @@ TEXTS = {
                        "расширенной латиницей: русский, украинский, казахский, польский, турецкий и другие языки. "
                        "Листы PNG, WOFF2, TTF, BDF и сырые битмапы 8×8 в CP1251, КОИ-8, CP866 и других кодировках.",
         "og_title": "Polyglot 8-bit: классические 8-битные шрифты с кириллицей",
-        "og_description": "Шрифты ZX Spectrum, MSX, Cambridge Z88, PICO-8 и TIC-80, которые знают больше языков. "
+        "og_description": "Шрифты ZX Spectrum, MSX, Cambridge Z88, PICO-8 и TIC-80, которые знают много языков. "
                           "PNG, WOFF2, TTF, BDF и сырые битмапы 8×8.",
         "ld_description": "Пиксельные шрифты ZX Spectrum, MSX, Cambridge Z88, PICO-8 и TIC-80 с кириллицей и "
                           "расширенной латиницей: листы PNG, WOFF2, TTF, BDF и сырые битмапы 8×8.",
-        "keywords": "шрифт ZX Spectrum, шрифт Спектрума с кириллицей, шрифт MSX, шрифт PICO-8, шрифт TIC-80, шрифт "
-                    "Cambridge Z88, пиксельный шрифт с кириллицей, растровый шрифт, шрифт 8x8, CP1251, КОИ-8, CP866",
+        "keywords": "русифицированный шрифт ZX Spectrum, шрифт Спектрума с кириллицей, шрифт MSX, шрифт PICO-8, шрифт "
+                    "TIC-80, шрифт Cambridge Z88, пиксельный шрифт с кириллицей, растровый шрифт, русифицированный "
+                    "шрифт, шрифт 8x8, CP1251, КОИ-8, CP866",
         "page_languages": "Эта страница на другом языке",
-        "tagline": "Классические 8-битные шрифты, которые знают больше языков",
-        "lead": "В шрифтах ZX Spectrum, MSX, Cambridge Z88, PICO-8 и TIC-80 был ASCII и мало что ещё. Здесь те же "
-                "пиксельные шрифты с <strong>кириллицей и расширенной латиницей</strong>, нарисованными в манере "
-                "каждого шрифта: {count} знаков для русского, украинского, белорусского, казахского, татарского, "
-                "узбекского, польского, турецкого, сербского и западноевропейских языков. Бесплатно: листы PNG, "
-                "веб-шрифты, TrueType, BDF и сырые битмапы 8×8.",
+        "tagline": "Классические 8-битные шрифты, которые знают много языков",
+        "history": "В шрифтах ZX Spectrum, MSX и Cambridge Z88 был ASCII, немного псевдографики и больше почти "
+                   "ничего. Поэтому, например, производители клонов ZX Spectrum в СССР, а позже в странах бывшего "
+                   "СССР, иногда кириллизировали шрифты самостоятельно. Умелые пользователи нередко и сами создавали "
+                   "русифицированные шрифты или шрифты с глифами своего языка.",
+        "lead": "Здесь же представлен набор пиксельных шрифтов с <strong>кириллицей и расширенной "
+                "латиницей</strong>, нарисованными в манере каждого шрифта: {count} знаков для русского, "
+                "украинского, белорусского, казахского, татарского, узбекского, польского, турецкого, сербского и "
+                "западноевропейских языков. Бесплатно: листы PNG, веб-шрифты, TrueType, BDF и сырые битмапы.",
         "source": "Исходники на GitHub",
         "download": "Скачать всё (ZIP)",
         "fonts": "Шрифты",
@@ -199,21 +206,24 @@ TEXTS = {
                        "Arkusze PNG, WOFF2, TTF, BDF i surowe bitmapy 8×8 w CP1250, ISO 8859-2, CP852 i innych "
                        "stronach kodowych.",
         "og_title": "Polyglot 8-bit: klasyczne czcionki 8-bitowe z polskimi znakami i cyrylicą",
-        "og_description": "Czcionki ZX Spectrum, MSX, Cambridge Z88, PICO-8 i TIC-80, które znają więcej języków. "
+        "og_description": "Czcionki ZX Spectrum, MSX, Cambridge Z88, PICO-8 i TIC-80, które znają wiele języków. "
                           "PNG, WOFF2, TTF, BDF i surowe bitmapy 8×8.",
         "ld_description": "Czcionki pikselowe ZX Spectrum, MSX, Cambridge Z88, PICO-8 i TIC-80 z polskimi znakami, "
                           "rozszerzoną łaciną i cyrylicą: arkusze PNG, WOFF2, TTF, BDF i surowe bitmapy 8×8.",
-        "keywords": "czcionka ZX Spectrum, czcionka ZX Spectrum z polskimi znakami, czcionka MSX, czcionka PICO-8, "
-                    "czcionka TIC-80, czcionka Cambridge Z88, czcionka pikselowa, font bitmapowy, font 8x8, CP1250, "
+        "keywords": "spolszczona czcionka ZX Spectrum, czcionka ZX Spectrum z polskimi znakami, czcionka MSX, czcionka PICO-8, "
+                    "czcionka TIC-80, czcionka Cambridge Z88, czcionka pikselowa, polskie znaki, font bitmapowy, font 8x8, CP1250, "
                     "ISO 8859-2, CP852",
         "page_languages": "Ta strona w innym języku",
-        "tagline": "Klasyczne czcionki 8-bitowe, które znają więcej języków",
-        "lead": "Kroje pisma ZX Spectrum, MSX, Cambridge Z88, PICO-8 i TIC-80 miały ASCII i niewiele więcej. To te "
-                "same czcionki pikselowe z <strong>polskimi znakami, rozszerzoną łaciną i cyrylicą</strong>, "
-                "narysowanymi w stylu każdej z nich: {count} znaków dla polskiego, rosyjskiego, ukraińskiego, "
-                "białoruskiego, kazachskiego, tatarskiego, uzbeckiego, tureckiego, serbskiego i języków "
-                "zachodnioeuropejskich. Za darmo: arkusze PNG, fonty internetowe, TrueType, BDF i surowe bitmapy "
-                "8×8.",
+        "tagline": "Klasyczne czcionki 8-bitowe, które znają wiele języków",
+        "history": "Kroje pisma ZX Spectrum, MSX i Cambridge Z88 miały ASCII, trochę semigrafiki i prawie nic "
+                   "więcej. W Polsce, gdzie obok Spectrum i Timexów były też zgodne z nimi Elwro 800 Junior i "
+                   "Unipolbrit 2086, polskie znaki dorabiano więc samodzielnie: zdolni użytkownicy sami rysowali "
+                   "spolszczone czcionki do edytorów tekstu, gier i własnych programów.",
+        "lead": "Tutaj jest zestaw czcionek pikselowych z <strong>polskimi znakami, rozszerzoną łaciną i "
+                "cyrylicą</strong>, narysowanymi w stylu każdej z nich: {count} znaków dla polskiego, rosyjskiego, "
+                "ukraińskiego, białoruskiego, kazachskiego, tatarskiego, uzbeckiego, tureckiego, serbskiego i "
+                "języków zachodnioeuropejskich. Za darmo: arkusze PNG, fonty internetowe, TrueType, BDF i surowe "
+                "bitmapy.",
         "source": "Źródła na GitHubie",
         "download": "Pobierz wszystko (ZIP)",
         "fonts": "Czcionki",
@@ -300,19 +310,23 @@ TEXTS = {
                        "mehr. PNG-Tafeln, WOFF2, TTF, BDF und rohe 8×8-Bitmaps in CP1252, ISO 8859-1, CP437 und "
                        "weiteren Codepages.",
         "og_title": "Polyglot 8-bit: klassische 8-Bit-Schriften mit Umlauten und Kyrillisch",
-        "og_description": "Schriften von ZX Spectrum, MSX, Cambridge Z88, PICO-8 und TIC-80, die mehr Sprachen "
+        "og_description": "Schriften von ZX Spectrum, MSX, Cambridge Z88, PICO-8 und TIC-80, die viele Sprachen "
                           "sprechen. PNG, WOFF2, TTF, BDF und rohe 8×8-Bitmaps.",
         "ld_description": "Pixelschriften von ZX Spectrum, MSX, Cambridge Z88, PICO-8 und TIC-80 mit Umlauten, "
                           "erweitertem Latein und Kyrillisch, als PNG-Tafeln, WOFF2, TTF, BDF und rohe 8×8-Bitmaps.",
-        "keywords": "ZX Spectrum Schrift, ZX Spectrum Font mit Umlauten, MSX Font, PICO-8 Font, TIC-80 Font, "
+        "keywords": "ZX Spectrum Schrift, ZX Spectrum Font mit Umlauten, deutscher Zeichensatz, MSX Font, PICO-8 Font, TIC-80 Font, "
                     "Cambridge Z88 Font, Pixelschrift, Pixelfont, Bitmap-Font, 8x8 Font, CP1252, ISO 8859-1, CP437",
         "page_languages": "Diese Seite in einer anderen Sprache",
-        "tagline": "Klassische 8-Bit-Schriften, die mehr Sprachen sprechen",
-        "lead": "Die Schriften von ZX Spectrum, MSX, Cambridge Z88, PICO-8 und TIC-80 hatten ASCII und kaum mehr. "
-                "Hier sind dieselben Pixelschriften mit <strong>Umlauten, erweitertem Latein und Kyrillisch</strong>, "
-                "gezeichnet im Stil der jeweiligen Schrift: {count} Zeichen für Deutsch, Russisch, Ukrainisch, "
-                "Belarussisch, Kasachisch, Tatarisch, Usbekisch, Polnisch, Türkisch, Serbisch und westeuropäische "
-                "Sprachen. Frei nutzbar, als PNG-Tafeln, Webfonts, TrueType, BDF und rohe 8×8-Bitmaps.",
+        "tagline": "Klassische 8-Bit-Schriften, die viele Sprachen sprechen",
+        "history": "Die Schriften von ZX Spectrum, MSX und Cambridge Z88 hatten ASCII, ein paar Blockgrafiken und "
+                   "sonst fast nichts. Umlaute und ß schrieb man deshalb als ae, oe, ue und ss, oder sie nahmen, "
+                   "wie im deutschen 7-Bit-Zeichensatz nach DIN 66003, den Platz der eckigen und geschweiften "
+                   "Klammern ein. Wer mehr wollte, zeichnete sich seinen Zeichensatz selbst.",
+        "lead": "Hier ist ein Satz von Pixelschriften mit <strong>Umlauten, erweitertem Latein und "
+                "Kyrillisch</strong>, gezeichnet im Stil der jeweiligen Schrift: {count} Zeichen für Deutsch, "
+                "Russisch, Ukrainisch, Belarussisch, Kasachisch, Tatarisch, Usbekisch, Polnisch, Türkisch, Serbisch "
+                "und westeuropäische Sprachen. Frei nutzbar, als PNG-Tafeln, Webfonts, TrueType, BDF und rohe "
+                "Bitmaps.",
         "source": "Quelltext auf GitHub",
         "download": "Alles herunterladen (ZIP)",
         "fonts": "Schriften",

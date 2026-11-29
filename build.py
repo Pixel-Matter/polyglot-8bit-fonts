@@ -391,8 +391,8 @@ def coverage(codes):
 
 
 def page(fonts, code):
-    """The page in a language of TEXTS from page.html: the fonts' faces, a section for each with its machine's
-    screen and its files, and the languages' samples. English's is index.html, and another's is in the folder of
+    """The page in a language of TEXTS from page.html: a section for each font with its machine's screen and its
+    files, and the languages' samples. fonts.css, which every page has with page.css and page.js, has the faces. English's is index.html, and another's is in the folder of
     its code, from where the fonts' files are a folder up. Its screens start in its own language, where the fonts
     have it, and English's in the first."""
     t, root = TEXTS[code], "" if code == "en" else "../"
@@ -406,7 +406,7 @@ def page(fonts, code):
             weight = "font-weight: bold; " if "Bold" in style else ""
             slant = "font-style: italic; " if "Italic" in style else ""
             faces.append(f'@font-face {{ font-family: "{family}"; {weight}{slant}font-display: block; '
-                         f'src: url({root}{file}/{face}.woff2) format("woff2"); }}')
+                         f'src: url({file}/{face}.woff2) format("woff2"); }}')
         upright = [(style, face) for style, face in zip(styles, names) if "Italic" not in style]
         sheets = "".join(
             f'<a href="{root}{file}/{face}.png"><img src="{root}{file}/{face}.png" width="{32 * width}" height="320" '
@@ -455,7 +455,8 @@ def page(fonts, code):
                     else f'<a href="{root}{"" if other == "en" else other + "/"}" lang="{other}" hreflang="{other}">'
                          f'{TEXTS[other]["name"]}</a>' for other in TEXTS)
     text = (ROOT / "page.html").read_text()
-    for mark, value in {"<!--faces-->": "\n".join(faces), "<!--fonts-->": "".join(sections),
+    (ROOT / "fonts.css").write_text("/* Polyglot 8-bit's faces, which build.py makes. */\n" + "\n".join(faces) + "\n")
+    for mark, value in {"<!--fonts-->": "".join(sections),
                         "<!--samples-->": samples, "<!--options-->": options, "/*specimens*/": specimens,
                         "<!--alternates-->": alternates, "<!--langs-->": langs,
                         "<!--nav-->": "".join(f"""<a href="#{file}" style="font-family: '{family}', monospace">{family}</a>"""
@@ -464,8 +465,8 @@ def page(fonts, code):
         text = text.replace(mark, value)
     values = {"count": len(SHEET), "also": ", ".join(ALSO), "repo": REPO,
               "codepages": ", ".join(label.split(",")[0] for label in CODEPAGES.values())}
-    made = {"lang": code, "url": address(code)}
-    text = re.sub(r"\{\{(\w+)\}\}", lambda key: made.get(key[1]) or t[key[1]].format(**values), text)
+    made = {"lang": code, "url": address(code), "root": root}
+    text = re.sub(r"\{\{(\w+)\}\}", lambda key: made[key[1]] if key[1] in made else t[key[1]].format(**values), text)
     folder = ROOT / ("" if code == "en" else code)
     folder.mkdir(exist_ok=True)
     (folder / "index.html").write_text(text)
