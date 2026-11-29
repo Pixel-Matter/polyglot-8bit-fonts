@@ -38,7 +38,7 @@ A font's folder has, for each face:
   pages in [COVERAGE.md](COVERAGE.md), which says what the fonts lack of each: CP1251, KOI8-R, KOI8-U, CP866 and
   others. A character the fonts lack is blank.
 
-An italic is the upright face with its top four rows a pixel right of its bottom four, so the raw files have none.
+An italic is the upright face with its top four rows a pixel right of its bottom four. It comes as WOFF2, TTF and BDF alone: it has no PNG sheet and no raw files, since it is made from the upright one's.
 
 ## The sheets
 
