@@ -32,6 +32,8 @@ A font's folder has, for each face:
 - `raw/<face>.sheet.bin` and `.h`: the upright face as raw bitmaps, 8 bytes a glyph, a row a byte from the top with
   its high bit leftmost, in the sheet's order, which [sheet.txt](sheet.txt) lists. The `.h` is the same as a C array.
   The first 768 bytes of a ZX Spectrum `.sheet.bin` are a Spectrum character set, for `CHARS`.
+  [sheet.h](sheet.h) has the order's code points and `polyglot_glyph()`, which gives a code point's glyph in such
+  an array.
 - `raw/<face>.<code page>.bin` and `.h`: the same with 256 glyphs in a code page's order, for each of the 21 code
   pages in [COVERAGE.md](COVERAGE.md), which says what the fonts lack of each: CP1251, KOI8-R, KOI8-U, CP866 and
   others. A character the fonts lack is blank.
@@ -91,4 +93,8 @@ The page at pixelmatter.org/fonts is this repository's files:
 rsync -a --delete --exclude .git --exclude '*.af' ./ ../sites/Pixel-Matter.github.io/fonts/
 ```
 
-The fonts were drawn for [Krendel](https://pixelmatter.org/krendel/), which plays Strudel patterns on an AY-3-8910.
+## See also
+
+- [zxfnt](https://github.com/olecve/zxfnt): pixel fonts for the web on 8×8 and 8×10 grids, with many languages.
+- [hoard-of-bitfonts](https://github.com/robhagemans/hoard-of-bitfonts): a large collection of bitmap fonts of
+  historic machines.

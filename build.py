@@ -4,10 +4,11 @@
 # ///
 """Makes Polyglot 8-bit's files from the PNG sheets in the fonts' folders: `uv run build.py`. Beside each sheet it
 writes the font as WOFF2, TTF and BDF, and in the font's `raw` folder the upright faces as bytes and as C headers, in
-the sheet's order and in each of CODEPAGES. It writes sheet.txt, COVERAGE.md and index.html, the pack's page, too.
+the sheet's order and in each of CODEPAGES. It writes sheet.txt, sheet.h, COVERAGE.md and index.html, the pack's page, too.
 README.md has the sheets' layout."""
 
 import html
+import json
 import unicodedata
 from pathlib import Path
 
@@ -105,31 +106,91 @@ CODEPAGES = {
     "cp857": "CP857, DOS Turkish",
 }
 
-# The languages the page shows, each with a sentence that has its letters. main() checks that the sheet has them all.
+# The languages the page shows: each one's code, a sentence with its letters, its alphabet's capitals (for a Latin
+# one, the letters past A to Z), and the small letters where they are not the capitals' lower case. main() checks
+# that the sheet has them all.
+AZ = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 LANGUAGES = {
-    "Russian": ("ru", "Съешь же ещё этих мягких французских булок, да выпей чаю. № 5 — «Ёж»"),
-    "Ukrainian": ("uk", "Чуєш їх, доцю, га? Кумедна ж ти, прощайся без ґольфів!"),
-    "Belarusian": ("be", "У Іўі худы жвавы чорт у зялёнай камізэльцы пабег пад'есці фаршу з юшкай."),
-    "Bulgarian": ("bg", "Ах, чудна българска земьо, полюшвай цъфтящи жита."),
-    "Serbian": ("sr", "Љубазни фењерџија чађавог лица хоће да ми покаже штос."),
-    "Macedonian": ("mk", "Ѕидарски пејзаж: шугав билмез со чудење џвака ќофте и кељ на туѓ цех."),
-    "Kazakh": ("kk", "Барлық адамдар тумысынан азат және қадір-қасиеті мен құқықтары тең болып дүниеге келеді. "
-                     "Әң, өң, үн, һәм"),
-    "Tatar": ("tt", "Барлык кешеләр дә азат һәм үз абруйлары һәм хокуклары ягыннан тигез булып туалар. Җәй, өч, ңү"),
-    "Uzbek": ("uz", "Барча одамлар эркин, қадр-қиммат ва ҳуқуқларда тенг бўлиб туғиладилар."),
-    "Polish": ("pl", "Zażółć gęślą jaźń. Pchnąć w tę łódź jeża lub ośm skrzyń fig."),
-    "Serbian, Croatian, Bosnian and Slovene": ("hr", "Ljubazni fenjerdžija čađavog lica hoće da mi pokaže štos."),
-    "Turkish": ("tr", "Pijamalı hasta yağız şoföre çabucak güvendi. IĞDIR, İZMİR"),
-    "German": ("de", "Falsches Üben von Xylophonmusik quält jeden größeren Zwerg."),
-    "French": ("fr", "Zut ! Je crois que le chien Sambuca préfère le whisky revigorant au doux porto."),
-    "Spanish": ("es", "El veloz murciélago hindú comía feliz cardillo y kiwi. ¡La cigüeña tocaba el saxofón!"),
-    "Portuguese": ("pt", "À noite, vovô Kowalsky vê o ímã cair no pé do pinguim queixoso e vovó põe açúcar no chá."),
-    "Swedish, Danish and Norwegian": ("sv", "Flygande bäckasiner söka hwila på mjuka tuvor. Blåbærsyltetøy, æble."),
-    "English": ("en", "The quick brown fox jumps over the lazy dog. £5 or €6 © 1982"),
+    "Russian": ("ru", "Съешь же ещё этих мягких французских булок, да выпей чаю. № 5 — «Ёж»",
+                "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ", None),
+    "Ukrainian": ("uk", "Чуєш їх, доцю, га? Кумедна ж ти, прощайся без ґольфів!",
+                  "АБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯ", None),
+    "Belarusian": ("be", "У Іўі худы жвавы чорт у зялёнай камізэльцы пабег пад'есці фаршу з юшкай.",
+                   "АБВГДЕЁЖЗІЙКЛМНОПРСТУЎФХЦЧШЫЬЭЮЯ", None),
+    "Bulgarian": ("bg", "Ах, чудна българска земьо, полюшвай цъфтящи жита.", "АБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЬЮЯ", None),
+    "Serbian Cyrillic": ("sr", "Љубазни фењерџија чађавог лица хоће да ми покаже штос.",
+                         "АБВГДЂЕЖЗИЈКЛЉМНЊОПРСТЋУФХЦЧЏШ", None),
+    "Macedonian": ("mk", "Ѕидарски пејзаж: шугав билмез со чудење џвака ќофте и кељ на туѓ цех.",
+                   "АБВГДЃЕЖЗЅИЈКЛЉМНЊОПРСТЌУФХЦЧЏШ", None),
+    "Kazakh": ("kk", "Барлық адамдар тумысынан азат және қадір-қасиеті мен құқықтары тең болып дүниеге келеді.",
+               "АӘБВГҒДЕЁЖЗИЙКҚЛМНҢОӨПРСТУҰҮФХҺЦЧШЩЪЫІЬЭЮЯ", None),
+    "Tatar": ("tt", "Барлык кешеләр дә азат һәм үз абруйлары һәм хокуклары ягыннан тигез булып туалар.",
+              "АӘБВГДЕЁЖҖЗИЙКЛМНҢОӨПРСТУҮФХҺЦЧШЩЪЫЬЭЮЯ", None),
+    "Uzbek": ("uz", "Барча одамлар эркин, қадр-қиммат ва ҳуқуқларда тенг бўлиб туғиладилар.",
+              "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЪЬЭЮЯЎҚҒҲ", None),
+    "Polish": ("pl", "Zażółć gęślą jaźń. Pchnąć w tę łódź jeża lub ośm skrzyń fig.",
+               "AĄBCĆDEĘFGHIJKLŁMNŃOÓPRSŚTUWYZŹŻ", None),
+    "Serbian, Croatian, Bosnian and Slovene": ("hr", "Ljubazni fenjerdžija čađavog lica hoće da mi pokaže štos.",
+                                               "ABCČĆDĐEFGHIJKLMNOPRSŠTUVZŽ", None),
+    "Turkish": ("tr", "Pijamalı hasta yağız şoföre çabucak güvendi.",
+                "ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ", "abcçdefgğhıijklmnoöprsştuüvyz"),
+    "German": ("de", "Falsches Üben von Xylophonmusik quält jeden größeren Zwerg.", AZ + "ÄÖÜ", AZ.lower() + "äöüß"),
+    "French": ("fr", "Zut ! Je crois que le chien Sambuca préfère le whisky revigorant au doux porto.",
+               AZ + "ÀÂÇÉÈÊËÎÏÔÙÛÜ", None),
+    "Spanish": ("es", "El veloz murciélago hindú comía feliz cardillo y kiwi. ¡La cigüeña tocaba el saxofón!",
+                AZ + "ÁÉÍÑÓÚÜ", None),
+    "Portuguese": ("pt", "À noite, vovô Kowalsky vê o ímã cair no pé do pinguim queixoso e vovó põe açúcar no chá.",
+                   AZ + "ÀÁÂÃÇÉÊÍÓÔÕÚ", None),
+    "Swedish, Danish and Norwegian": ("sv", "Flygande bäckasiner söka hwila på mjuka tuvor. Blåbærsyltetøy, æble.",
+                                      AZ + "ÅÄÖÆØ", None),
+    "English": ("en", "The quick brown fox jumps over the lazy dog. £5 or €6 © 1982", AZ, None),
+}
+# What the page says of the fonts in each language, for someone who looks for them in it.
+NATIVE = {
+    "Russian": "Русский 8-битный шрифт: пиксельный шрифт с кириллицей",
+    "Ukrainian": "Український 8-бітний шрифт: піксельний шрифт з кирилицею",
+    "Belarusian": "Беларускі 8-бітны шрыфт: піксельны шрыфт з кірыліцай",
+    "Bulgarian": "Български 8-битов шрифт: пикселен шрифт с кирилица",
+    "Serbian Cyrillic": "Српски 8-битни фонт: пикселни фонт са ћирилицом",
+    "Macedonian": "Македонски 8-битен фонт: пикселен фонт со кирилица",
+    "Kazakh": "Қазақша 8-биттік қаріп: кириллицасы бар пиксельдік қаріп",
+    "Tatar": "Татарча 8-битлы шрифт: кириллицалы пиксель шрифты",
+    "Uzbek": "Ўзбекча 8-битли шрифт: кирилл ёзувидаги пиксел шрифт",
+    "Polish": "Polska czcionka 8-bitowa: font pikselowy z polskimi znakami",
+    "Serbian, Croatian, Bosnian and Slovene": "8-bitni font za srpski, hrvatski, bosanski i slovenski: piksel font "
+                                              "sa č, ć, đ, š, ž",
+    "Turkish": "Türkçe 8-bit yazı tipi: Türkçe karakterli piksel font",
+    "German": "Deutsche 8-Bit-Schrift: Pixelfont mit Umlauten und ß",
+    "French": "Police 8 bits en français : police pixel avec accents",
+    "Spanish": "Fuente de 8 bits en español: tipografía pixel con ñ y acentos",
+    "Portuguese": "Fonte de 8 bits em português: fonte pixel com acentos",
+    "Swedish, Danish and Norwegian": "8-bitars typsnitt på svenska, 8-bit skrifttype på dansk og norsk: pixelfont "
+                                     "med å, ä, ö, æ, ø",
+    "English": "English 8-bit font: pixel font of the ZX Spectrum, MSX, Z88, PICO-8 and TIC-80",
 }
 # Other languages whose letters the sheet has, by the letters past ASCII that main() checks.
 ALSO = {"Kyrgyz": "ңөүё", "Mongolian": "өүё", "Italian": "àèéìíîòóùú", "Dutch": "áéëïóöü", "Finnish": "äöåšž",
         "Estonian": "äöüõšž", "Albanian": "ëç", "Catalan": "àçèéíïòóúü·"}
+
+# Each font's screen on the page: its machine's columns and rows of text, the size of the font's pixel beside the
+# other screens', what the caption says, and the machine's own lines after the text.
+CURSOR = '<span class="cur">&nbsp;</span>'
+SCREENS = {
+    "zx-spectrum": (32, 24, 1, "ZX Spectrum, 256×192: 32 columns", '<div class="status">0 OK, 0:1</div>'),
+    "zx-spectrum-6x8": (42, 24, 1, "ZX Spectrum, 256×192: 42 columns of 6 pixels",
+                        '<div class="status">0 OK, 0:1</div>'),
+    "msx": (40, 24, 1, "MSX, SCREEN 0: 40 columns",
+            f'<div>Ok</div><div>{CURSOR}</div><div class="status">color  auto   goto   list   run</div>'),
+    "cambridge-z88": (106, 8, 1, "Cambridge Z88's LCD: 8 of its lines, as wide as the page", f"<div>{CURSOR}</div>"),
+    "pico-8": (32, 16, 2, "PICO-8, 128×128: 32 columns", f"<div>&gt; {CURSOR}</div>"),
+    "tic-80": (40, 17, 1, "TIC-80, 240×136: 40 columns", f"<div>&gt;{CURSOR}</div>"),
+}
+
+
+def specimen(language):
+    """What a screen shows of a language: its sentence, its alphabet, and the digits and signs."""
+    _, sample, capitals, small = LANGUAGES[language]
+    return f"{sample}\n\n{capitals}\n{small or capitals.lower()}\n\n0123456789 !?&@#%*+-=/ «»“”—…№ €£¥©"
 
 
 def sheet(path, width):
@@ -256,6 +317,43 @@ def raw(folder, file, title, rows, width, license):
         (folder / f"{file}.{name}.h").write_text("\n".join([*lines, "};", ""]))
 
 
+def sheet_header():
+    """sheet.h: the sheet's code points in its order, and a function from a code point to its glyph in a
+    `.sheet.h` array. ASCII and Cyrillic's first block are in the sheet as Unicode has them."""
+    cyrillic = SHEET.index(0x400)
+    assert SHEET[:95] == [*range(0x20, 0x7F)] and SHEET[cyrillic:cyrillic + 96] == [*range(0x400, 0x460)]
+    assert len(set(SHEET)) == len(SHEET)
+    rows = [", ".join(f"0x{code:04X}" for code in SHEET[i:i + 16]) for i in range(0, len(SHEET), 16)]
+    (ROOT / "sheet.h").write_text(f"""/* The order of the glyphs in Polyglot 8-bit's `raw/<face>.sheet.h` arrays and `.sheet.bin` files, which is the
+   same for every font. From {SITE}. build.py writes this file. MIT License. */
+#ifndef POLYGLOT_SHEET_H
+#define POLYGLOT_SHEET_H
+
+#define POLYGLOT_GLYPHS {len(SHEET)}
+
+/* Each glyph's Unicode code point. */
+static const unsigned short polyglot_sheet[POLYGLOT_GLYPHS] = {{
+    {(",\n    ").join(rows)},
+}};
+
+/* The glyph of a code point, or -1 when the fonts lack it. */
+static inline int polyglot_glyph(unsigned code)
+{{
+    int i;
+    if (code >= 0x20 && code < 0x7F)
+        return (int)code - 0x20;
+    if (code >= 0x400 && code < 0x460)
+        return {cyrillic} + (int)code - 0x400;
+    for (i = 95; i < POLYGLOT_GLYPHS; i++)
+        if (polyglot_sheet[i] == code)
+            return i;
+    return -1;
+}}
+
+#endif
+""")
+
+
 def coverage(codes):
     """COVERAGE.md: for each code page, how many of its printable characters the fonts have, and which they lack."""
     lines = ["# The code pages' coverage", "",
@@ -272,13 +370,15 @@ def coverage(codes):
 
 
 def page(fonts):
-    """index.html from page.html: the fonts' faces, a section for each with its files, and the languages' samples."""
+    """index.html from page.html: the fonts' faces, a section for each with its machine's screen and its files, and
+    the languages' samples."""
     faces, sections = [], []
+    first = next(iter(LANGUAGES))
     for file, family, width, styles, license, about, names in fonts:
         for style, name in zip(styles, names):
             weight = "font-weight: bold; " if "Bold" in style else ""
             slant = "font-style: italic; " if "Italic" in style else ""
-            faces.append(f'@font-face {{ font-family: "{family}"; {weight}{slant}font-display: swap; '
+            faces.append(f'@font-face {{ font-family: "{family}"; {weight}{slant}font-display: block; '
                          f'src: url({file}/{name}.woff2) format("woff2"); }}')
         upright = [(style, name) for style, name in zip(styles, names) if "Italic" not in style]
         sheets = "".join(f'<a href="{file}/{name}.png"><img src="{file}/{name}.png" width="{32 * width}" height="320" '
@@ -291,22 +391,34 @@ def page(fonts):
                if (ROOT / file / f"{name}.png").exists() else "")
             + ("" if "Italic" in style else f' <a href="{REPO}/tree/main/{file}/raw">BIN and C</a>')
             + "</td></tr>" for style, name in zip(styles, names))
+        columns, lines, size, caption, machine = SCREENS[file]
         sections.append(f"""
-<section class="font" id="{file}" style="font-family: '{family}', monospace">
+<section class="font" id="{file}">
   <h2>{family} font with Cyrillic and extended Latin</h2>
   <p class="about">{about}</p>
-  <p class="sample" contenteditable spellcheck="false">{html.escape(LANGUAGES["Russian"][1])}<br>{
-      html.escape(LANGUAGES["Polish"][1])}<br>{html.escape(LANGUAGES["English"][1])}</p>
+  <figure>
+    <p class="keys">{' <button class="bold" aria-pressed="false">Bold</button>'
+                     if {"Regular", "Bold"} <= set(styles) else ""} <button class="reset">Reset text</button></p>
+    <div class="case {file}" style="font-family: '{family}', monospace; --cols: {columns}; --rows: {lines}; --cw: {width}; --mul: {size}">
+      <div class="screen"><div class="glass"><div class="text" contenteditable="plaintext-only" spellcheck="false" lang="{
+          LANGUAGES[first][0]}">{html.escape(specimen(first))}</div>{machine}</div></div>
+    </div>
+    <figcaption>{caption}. Click the screen to type your own text.</figcaption>
+  </figure>
   <div class="sheets">{sheets}</div>
   <table class="files">{rows}</table>
   <p class="license">{width}×8 cell · {len(styles)} {"faces" if len(styles) > 1 else "face"} · License: <a href="{
       file}/LICENSE.txt">{license[0]}</a></p>
 </section>""")
-    samples = "".join(f'<dt>{name}</dt><dd lang="{lang}">{html.escape(text)}</dd>'
-                      for name, (lang, text) in LANGUAGES.items())
+    samples = "".join(f'<dt>{name}</dt><dd lang="{lang}"><strong>{html.escape(NATIVE[name])}</strong><br>'
+                      f'{html.escape(text)}</dd>'
+                      for name, (lang, text, *_) in LANGUAGES.items())
+    options = "".join(f'<option value="{lang}">{name}</option>' for name, (lang, *_) in LANGUAGES.items())
+    specimens = json.dumps({lang: specimen(name) for name, (lang, *_) in LANGUAGES.items()}, ensure_ascii=False)
     text = (ROOT / "page.html").read_text()
     for mark, value in {"<!--faces-->": "\n".join(faces), "<!--fonts-->": "".join(sections),
                         "<!--samples-->": samples, "<!--also-->": ", ".join(ALSO), "<!--count-->": str(len(SHEET)),
+                        "<!--options-->": options, "/*specimens*/": specimens,
                         "<!--nav-->": "".join(f'<a href="#{font[0]}">{font[1]}</a>' for font in fonts),
                         "<!--codepages-->": ", ".join(label.split(",")[0] for label in CODEPAGES.values())}.items():
         assert mark in text, f"page.html must have {mark}"
@@ -337,9 +449,11 @@ def main():
             if "Italic" not in style:
                 raw(folder / "raw", name, f"{family} {style}", glyphs, width, license)
         fonts.append((file, family, width, styles, license, about, names))
-    for text in [*(sample for _, sample in LANGUAGES.values()), *ALSO.values()]:
-        assert set(map(ord, text)) <= set(SHEET), f"the sheet lacks {set(text) - set(map(chr, SHEET))}"
+    assert set(NATIVE) == set(LANGUAGES)
+    for text in [*map(specimen, LANGUAGES), *ALSO.values(), *NATIVE.values()]:
+        assert set(map(ord, text)) <= {10, *SHEET}, f"the sheet lacks {set(text) - set(map(chr, SHEET))}"
     (ROOT / "sheet.txt").write_text("".join(f"{i}\tU+{code:04X}\t{chr(code)}\n" for i, code in enumerate(SHEET)))
+    sheet_header()
     coverage(set(SHEET))
     page(fonts)
 
