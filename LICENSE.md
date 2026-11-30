@@ -14,7 +14,8 @@ folder has the license's text in `LICENSE.txt`, and it covers every file in that
 
 The extended Latin and Cyrillic glyphs are by Pixel Matter, 2026.
 
-`build.py`, `page.html` and `index.html` are under the MIT License:
+`build.py`, `texts.py` and the page's files, `page.html`, `page.css`, `page.js` and the pages made from them, are
+under the MIT License:
 
 Copyright (c) 2026 Pixel Matter
 

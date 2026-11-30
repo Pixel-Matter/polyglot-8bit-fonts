@@ -22,7 +22,7 @@ TEXTS = {
         "tagline": "Classic 8-bit fonts that speak more languages",
         "history": "The typefaces of the ZX Spectrum, MSX and Cambridge Z88 came with ASCII, a few block graphics "
                    "and almost nothing else. So the makers of the ZX Spectrum's clones in the USSR, and later in "
-                   "the countries after it, sometimes put Cyrillic into the fonts themselves, and skilled users "
+                   "the post-Soviet countries, sometimes put Cyrillic into the fonts themselves, and skilled users "
                    "often drew fonts with the letters of their own language.",
         "lead": "This is a set of pixel fonts with <strong>Cyrillic and extended Latin</strong> glyphs in each "
                 "font's own hand: {count} characters for Russian, Ukrainian, Belarusian, Kazakh, Tatar, Uzbek, "
@@ -218,7 +218,7 @@ TEXTS = {
         "history": "Kroje pisma ZX Spectrum, MSX i Cambridge Z88 miały ASCII, trochę semigrafiki i prawie nic "
                    "więcej. W Polsce, gdzie obok Spectrum i Timexów były też zgodne z nimi Elwro 800 Junior i "
                    "Unipolbrit 2086, polskie znaki dorabiano więc samodzielnie: zdolni użytkownicy sami rysowali "
-                   "spolszczone czcionki do edytorów tekstu, gier i własnych programów.",
+                   "spolszczone czcionki.",
         "lead": "Tutaj jest zestaw czcionek pikselowych z <strong>polskimi znakami, rozszerzoną łaciną i "
                 "cyrylicą</strong>, narysowanymi w stylu każdej z nich: {count} znaków dla polskiego, rosyjskiego, "
                 "ukraińskiego, białoruskiego, kazachskiego, tatarskiego, uzbeckiego, tureckiego, serbskiego i "

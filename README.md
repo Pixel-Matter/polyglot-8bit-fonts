@@ -5,7 +5,7 @@ TIC-80 with **Cyrillic and extended Latin** glyphs in each font's own hand. Ever
 for Russian, Ukrainian, Belarusian, Bulgarian, Serbian, Macedonian, Kazakh, Tatar, Uzbek, Polish, Turkish and Western
 European languages.
 
-See and try them at **[pixelmatter.org/fonts](https://pixelmatter.org/fonts/)**.
+See and try them at [pixelmatter.org/fonts](https://pixelmatter.org/fonts/).
 
 ## The fonts
 
@@ -20,7 +20,7 @@ See and try them at **[pixelmatter.org/fonts](https://pixelmatter.org/fonts/)**.
 
 Each font keeps the license of the typeface it extends: [LICENSE.md](LICENSE.md) names the sources.
 
-Each in its machine's colors, with its pixels doubled:
+Each font in its machine's colors, with its pixels enlarged:
 
 ![ZX Spectrum font with Cyrillic and extended Latin](zx-spectrum/specimen.png)
 
@@ -109,7 +109,8 @@ character or a language's sample on the page has one the sheets lack.
 The page at pixelmatter.org/fonts is this repository's files:
 
 ```sh
-rsync -a --delete --exclude .git --exclude '*.af' ./ ../sites/Pixel-Matter.github.io/fonts/
+rsync -a --delete --exclude .git --exclude .gitignore --exclude '*.af' --exclude '*.py' --exclude __pycache__ \
+  --exclude page.html --exclude '*.md' ./ ../sites/Pixel-Matter.github.io/fonts/
 ```
 
 ## See also
