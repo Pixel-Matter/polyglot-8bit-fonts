@@ -4,7 +4,7 @@
 # ///
 """Makes Polyglot 8-bit's files from the PNG sheets in the fonts' folders: `uv run build.py`. Beside each sheet it
 writes the font as WOFF2, TTF and BDF, a picture of it for README.md, and in the font's `raw` folder the upright faces as bytes and as C headers, in
-the sheet's order and in each of CODEPAGES. It writes sheet.txt, sheet.h, COVERAGE.md and the pack's page too: index.html
+the sheet's order and in each of CODEPAGES. It writes sheet.txt, sheet.h, COVERAGE.md, favicon.png and the pack's page too: index.html
 and a folder with the page in each other language of texts.py.
 README.md has the sheets' layout."""
 
@@ -206,6 +206,17 @@ def specimen_image(path, family, glyphs, width, file):
                         image.putpixel((column * width + x, row * 8 + y), fore)
     scale = 2 * SCREENS[file][2]
     image.resize((image.width * scale, image.height * scale), Image.NEAREST).save(path, optimize=True)
+
+
+def favicon(glyph):
+    """The page's icon, favicon.png: a 6 by 8 glyph in white on the page's dark, in the middle of 8 by 8 pixels,
+    each as 8 of the picture's."""
+    image = Image.new("RGB", (8, 8), "#0c0c14")
+    for y, bits in enumerate(glyph):
+        for x in range(6):
+            if bits & 0x80 >> x:
+                image.putpixel((1 + x, y), (255, 255, 255))
+    image.resize((64, 64), Image.NEAREST).save(ROOT / "favicon.png", optimize=True)
 
 
 def specimen(language):
@@ -495,6 +506,8 @@ def main():
             if "Italic" not in style:
                 raw(folder / "raw", name, f"{family} {style}", glyphs, width, license)
         specimen_image(folder / "specimen.png", family, upright[styles[0]], width, file)
+        if file == "zx-spectrum-6x8":
+            favicon(upright["Bold"][ord("P")])
         fonts.append((file, family, width, styles, license, names))
     assert set(NATIVE) == set(LANGUAGES)
     for text in [*map(specimen, LANGUAGES), *ALSO.values(), *NATIVE.values()]:
